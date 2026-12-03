@@ -133,7 +133,7 @@
           <div class="book" id="quote-form-{{ name }}" data-formwrap>
             {% if module.form.form_id %}
               <p class="est__summary" data-summary aria-live="polite"></p>
-              <form class="est__lead" data-lead-form novalidate data-portal-id="{{ portal_id }}" data-form-id="{{ module.form.form_id }}">
+              <form class="est__lead" data-lead-form novalidate data-portal-id="{{ portal_id }}" data-form-id="{{ module.form.form_id }}"{% if module.lead_endpoint and module.turnstile_site_key %} data-endpoint="{{ module.lead_endpoint }}" data-sitekey="{{ module.turnstile_site_key }}"{% endif %}>
                 <div class="est__row est__row--3">
                   <div class="est__field"><label for="lf-first-{{ name }}">First Name <b>*</b></label>
                     <input id="lf-first-{{ name }}" name="firstname" type="text" autocomplete="given-name" placeholder="John" required></div>
@@ -153,6 +153,7 @@
                   <div class="est__field"><label for="lf-addr-{{ name }}">Street Address</label>
                     <input id="lf-addr-{{ name }}" name="address" type="text" autocomplete="street-address" placeholder="123 Main Street, Austin"></div>
                 </div>
+                {% if module.lead_endpoint and module.turnstile_site_key %}<div class="est__captcha" data-turnstile></div>{% endif %}
                 <p class="est__form-error" data-form-error role="alert" hidden></p>
                 <button class="est__submit" type="submit" data-submit>
                   <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>

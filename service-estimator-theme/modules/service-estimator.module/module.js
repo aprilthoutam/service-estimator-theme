@@ -95,6 +95,22 @@
     return { fields: fields, context: context };
   }
 
+  /**
+   * Where and how to send a lead. With a gateway endpoint (Turnstile-verified Worker) the token
+   * travels with the payload; without one we fall back to submitting straight to HubSpot.
+   */
+  function buildSubmitRequest(opts, payload, token) {
+    if (opts.endpoint) {
+      return { url: opts.endpoint, body: { token: token || '', payload: payload }, viaGateway: true };
+    }
+    return {
+      url: 'https://api.hsforms.com/submissions/v3/integration/submit/' +
+        encodeURIComponent(opts.portalId) + '/' + encodeURIComponent(opts.formId),
+      body: payload,
+      viaGateway: false
+    };
+  }
+
   /** Client-side validation for the required fields; HubSpot re-validates server-side. */
   function validateLead(values) {
     var errors = {};
@@ -261,6 +277,36 @@
 
     function showError(msg) { errBox.textContent = msg; errBox.hidden = !msg; }
 
+    // Cloudflare Turnstile (only when a gateway endpoint and site key are configured).
+    var endpoint = form.getAttribute('data-endpoint') || '';
+    var siteKey = form.getAttribute('data-sitekey') || '';
+    var captchaBox = form.querySelector('[data-turnstile]');
+    var token = '';
+    var widgetId = null;
+    if (endpoint && siteKey && captchaBox) {
+      var loadTs = function () {
+        if (root.turnstile) { renderTs(); return; }
+        var sc = document.createElement('script');
+        sc.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+        sc.async = true; sc.defer = true; sc.onload = renderTs;
+        document.head.appendChild(sc);
+      };
+      var renderTs = function () {
+        widgetId = root.turnstile.render(captchaBox, {
+          sitekey: siteKey,
+          callback: function (t) { token = t; },
+          'expired-callback': function () { token = ''; },
+          'error-callback': function () { token = ''; }
+        });
+      };
+      if ('IntersectionObserver' in root) {
+        var io = new IntersectionObserver(function (entries) {
+          if (entries[0].isIntersecting) { io.disconnect(); loadTs(); }
+        }, { rootMargin: '400px' });
+        io.observe(form);
+      } else { loadTs(); }
+    }
+
     form.addEventListener('submit', function (e) {
       e.preventDefault();
       showError('');
@@ -282,14 +328,18 @@
         pageName: document.title,
         hutk: readCookie('hubspotutk')
       });
-      var url = 'https://api.hsforms.com/submissions/v3/integration/submit/' +
-        encodeURIComponent(form.getAttribute('data-portal-id')) + '/' + encodeURIComponent(form.getAttribute('data-form-id'));
+      if (endpoint && siteKey && !token) { showError('Please complete the security check below.'); return; }
+      var req = buildSubmitRequest({
+        endpoint: siteKey ? endpoint : '',
+        portalId: form.getAttribute('data-portal-id'),
+        formId: form.getAttribute('data-form-id')
+      }, payload, token);
 
       form.classList.add('is-busy');
       submit.disabled = true;
       label.textContent = 'Sending…';
 
-      root.fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) })
+      root.fetch(req.url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(req.body) })
         .then(function (res) { return res.json().catch(function () { return {}; }).then(function (body) { return { ok: res.ok, body: body }; }); })
         .then(function (r) {
           if (!r.ok) {
@@ -311,6 +361,7 @@
         })
         .catch(function (ex) {
           showError(ex.message + ' Please try again or call us directly.');
+          if (req.viaGateway && root.turnstile && widgetId !== null) { token = ''; root.turnstile.reset(widgetId); }
           submit.disabled = false;
           label.textContent = 'Request Dispatch';
         })
@@ -345,7 +396,7 @@
   if (typeof module !== 'undefined' && module.exports) {
     module.exports = {
       calcQuote: calcQuote, quoteBounds: quoteBounds, breakdownRows: breakdownRows, vizSegments: vizSegments,
-      buildSubmissionPayload: buildSubmissionPayload, validateLead: validateLead
+      buildSubmissionPayload: buildSubmissionPayload, buildSubmitRequest: buildSubmitRequest, validateLead: validateLead
     };
   }
 })(typeof window !== 'undefined' ? window : globalThis);

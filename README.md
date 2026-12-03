@@ -18,6 +18,7 @@ service-estimator-theme/
     ├── trust-bar.module/            Licensed & Insured · 5-star · Same-day badges
     ├── service-estimator.module/    4-step customer journey: Select Service > Choose Urgency > Review Quote > Book (core of the task)
     └── service-areas.module/        HubDB-backed coverage list + ZIP filter
+worker/                              Cloudflare Worker: Turnstile verification + Forms API gateway
 tests/estimator-calc.test.js         Unit tests for quote math and area filter
 data/service_areas.csv               HubDB seed data
 docs/                                HubSpot setup checklist
@@ -33,6 +34,18 @@ docs/                                HubSpot setup checklist
 - **Routing in the CRM, not the page:** the workflow branches on `urgency_level`, so ops can change routing without a deploy.
 - **Accessible:** fieldsets/radios, visible focus, `aria-live` quote, reduced-motion, 44px+ targets.
 - **Safe defaults:** emergency is blocked for ineligible services; quantity is clamped; empty HubDB/unset form show editor-friendly messages.
+
+## Spam protection (Cloudflare Turnstile)
+Bots are stopped by a small gateway (`worker/`, a Cloudflare Worker): the page sends the lead plus a Turnstile token to the Worker, which verifies the token with Cloudflare and only then forwards an allow-listed payload to the HubSpot Forms API. It also restricts calls to the page's origin. The gateway is optional: with the module field **Lead gateway URL** empty the page submits directly to HubSpot, as before.
+
+Deploy once (the secret is entered at a prompt, never stored in the repo):
+```bash
+cd worker
+npx wrangler login
+npx wrangler secret put TURNSTILE_SECRET
+npx wrangler deploy
+```
+Then paste the printed `https://flowfix-lead.<account>.workers.dev` URL into the Service Estimator module's **Lead gateway URL** field in the page editor (the site key is public and prefilled) and republish. Tests: `tests/lead-gateway.test.js`.
 
 ## Run / deploy
 ```bash

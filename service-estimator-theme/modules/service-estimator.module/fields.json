@@ -329,6 +329,18 @@
     }
   },
   {
+    "name": "lead_endpoint",
+    "label": "Lead gateway URL (Cloudflare Worker that verifies Turnstile). Leave empty to submit directly to HubSpot.",
+    "type": "text",
+    "default": ""
+  },
+  {
+    "name": "turnstile_site_key",
+    "label": "Cloudflare Turnstile site key (public)",
+    "type": "text",
+    "default": "0x4AAAAAAGe2Gw2R-ZQiDMwe"
+  },
+  {
     "name": "copy",
     "label": "Journey step copy",
     "type": "group",

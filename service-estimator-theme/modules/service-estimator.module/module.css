@@ -227,3 +227,6 @@
   .quote__live i, .est__total.is-bump, .est__spinner { animation: none; }
   .est__card-body, .est__icon, .est__viz i, .est__tick { transition: none; }
 }
+
+/* Turnstile widget */
+.est__captcha { margin: 4px 0 12px; min-height: 0; }
