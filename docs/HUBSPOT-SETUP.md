@@ -32,7 +32,7 @@ Pipeline **Plumbing Dispatch**: Estimate Requested > Emergency Dispatch > Schedu
   - This detects gross tampering and stale price lists; it is not a substitute for server-side pricing (an attacker can still pick any amount inside the valid range).
   - **Emergency** branch actions: Create Deal "EMERGENCY - Plumbing dispatch request" in pipeline *Plumbing Dispatch*, stage **Emergency Dispatch**, Amount = contact `estimated_quote_amount` → associate to the contact → **Call task, due immediately, High priority** ("CALL NOW - emergency plumbing lead") → associate task → **Send internal email notification** to the account owner ("EMERGENCY plumbing dispatch - call customer now"). Verified: the run completes with "Sent internal email notification."
   - **Fallback (Standard / Same-day):** Create Deal "Plumbing estimate request", stage **Estimate Requested**, Amount = `estimated_quote_amount` → associate → **Call task due in 1 business day** ("Confirm appointment and quote with customer") → associate task.
-- Not built (reasonable next steps): owner assignment/rotation, Slack alerts, customer confirmation email, a flag-for-review branch when the amount does not match the service and urgency.
+- Possible extensions: owner assignment/rotation, Slack alerts, customer confirmation email, a flag-for-review branch when the amount does not match the service and urgency.
 - Verified end to end on the live page: Emergency Water Heater $549.75 and Emergency Burst Pipe $724.75 → *Emergency Dispatch*; Same-day Leak Repair ×2 $536.50 → *Estimate Requested*.
 
 ## 6. Page

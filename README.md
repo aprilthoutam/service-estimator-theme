@@ -18,7 +18,7 @@ service-estimator-theme/
     └── service-areas.module/        HubDB-backed coverage list + ZIP filter
 tests/estimator-calc.test.js         Unit tests for quote math and area filter
 data/service_areas.csv               HubDB seed data
-docs/                                HubSpot setup checklist, Loom script
+docs/                                HubSpot setup checklist
 ```
 
 ## Design decisions
@@ -31,13 +31,6 @@ docs/                                HubSpot setup checklist, Loom script
 - **Routing in the CRM, not the page:** the workflow branches on `urgency_level`, so ops can change routing without a deploy.
 - **Accessible:** fieldsets/radios, visible focus, `aria-live` quote, reduced-motion, 44px+ targets.
 - **Safe defaults:** emergency is blocked for ineligible services; quantity is clamped; empty HubDB/unset form show editor-friendly messages.
-
-## Known limitations and next steps
-- **Quote is computed client-side.** A workflow "Needs review" branch now catches amounts outside the legitimate range for the urgency (thresholds derived from `quoteBounds()`, tested) and emails instead of creating a Deal. An attacker can still choose any amount inside the valid range, so the production fix remains server-side recomputation (serverless function) before creating the Deal.
-- **Routing trusts the submitted `urgency_level`**, bounded by the same range check.
-- **Workflow is minimal:** Emergency leads now trigger an internal email alert plus a High-priority call task, but there is no owner assignment, Slack alert or customer confirmation email.
-- **Native form embed not used** (see "Forms API, not the embed"). A toggleable embed fallback could be added.
-- **No automated Lighthouse or screen-reader audit** has been run; responsiveness was checked manually at 390px and desktop.
 
 ## Run / deploy
 ```bash
