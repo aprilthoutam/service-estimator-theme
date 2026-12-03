@@ -1,0 +1,14 @@
+{
+  "name": "hubspot-service-estimator",
+  "version": "1.0.0",
+  "private": true,
+  "description": "HubSpot CMS theme + modules: Service Estimator & Dispatch page",
+  "scripts": {
+    "test": "node --test \"tests/*.test.js\"",
+    "upload": "hs cms upload service-estimator-theme service-estimator-theme",
+    "watch": "hs cms watch service-estimator-theme service-estimator-theme"
+  },
+  "devDependencies": {
+    "@hubspot/cli": "^7.0.0"
+  }
+}
