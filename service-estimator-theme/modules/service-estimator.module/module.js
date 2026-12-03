@@ -46,6 +46,18 @@
     return rows;
   }
 
+  /** Percent share of the total for each cost part: [service, urgency, trip, tax]. Sums to 100. */
+  function vizSegments(q) {
+    var parts = [q.base, q.urgencyFee, q.tripFee, q.tax || 0];
+    if (!q.total || q.total <= 0) return [0, 0, 0, 0];
+    var pct = parts.map(function (p) { return round2(Math.max(p, 0) / q.total * 100); });
+    var drift = round2(100 - pct.reduce(function (a, b) { return a + b; }, 0));
+    var last = 3;
+    for (var i = 3; i >= 0; i--) { if (pct[i] > 0) { last = i; break; } }
+    pct[last] = round2(pct[last] + drift);
+    return pct;
+  }
+
   /** Builds the HubSpot Forms API (v3) payload. Empty optional fields are omitted. */
   function buildSubmissionPayload(values, quote, ctx) {
     var fields = [];
@@ -111,6 +123,9 @@
     var unit = qtyWrap.querySelector('[data-qty-unit]');
     var summary = el.querySelector('[data-summary]');
     var bar = el.querySelector('[data-bar]');
+    var urgencyWrap = el.querySelector('[data-urgency]');
+    var urgencyNote = el.querySelector('[data-urgency-note]');
+    var viz = el.querySelectorAll('[data-viz] i');
     var barTotal = el.querySelector('[data-bar-total]');
     var latest = null;
     var shown = null;
@@ -137,12 +152,25 @@
       if (totalSr) totalSr.textContent = 'Estimated quote ' + money(cfg, q.total);
     }
 
+    function syncUrgencyUi() {
+      var inputs = [].slice.call(picker.querySelectorAll('[name=urgency]'));
+      var idx = 0;
+      inputs.forEach(function (inp, k) { if (inp.checked) idx = k; });
+      var checked = inputs[idx];
+      if (urgencyWrap) {
+        urgencyWrap.style.setProperty('--idx', idx);
+        urgencyWrap.classList.toggle('is-emergency', !!checked && checked.getAttribute('data-emg') === 'true');
+      }
+      if (urgencyNote && checked) urgencyNote.textContent = checked.getAttribute('data-desc') || '';
+    }
+
     function render() {
       var sel = selection();
       var svc = cfg.services.filter(function (s) { return s.slug === sel.service; })[0];
       qtyWrap.hidden = !(svc && svc.allow_quantity);
       if (svc && svc.allow_quantity) { qtyInput.max = svc.max_qty; unit.textContent = '(' + svc.price_unit + ')'; }
 
+      syncUrgencyUi();
       var q = calcQuote(cfg, sel);
       err.hidden = !q.error;
       cta.removeAttribute('aria-disabled');
@@ -154,6 +182,7 @@
         totalEl.textContent = '—';
         if (barTotal) barTotal.textContent = '—';
         if (breakdown) breakdown.textContent = '';
+        [].forEach.call(viz, function (b) { b.style.width = '0%'; });
         note.hidden = true;
         cta.setAttribute('aria-disabled', 'true');
         if (summary) summary.textContent = '';
@@ -164,14 +193,20 @@
       note.hidden = !q.isEmergency;
       el.classList.toggle('est--emergency', q.isEmergency);
       if (summary) summary.textContent = q.serviceName + ' · ' + q.urgencyLabel + ' · ' + money(cfg, q.total);
+      var shares = vizSegments(q);
+      [].forEach.call(viz, function (b, k) { b.style.width = (shares[k] || 0) + '%'; });
       if (breakdown) {
         // textContent only: labels come from editor-controlled fields, never inject as HTML.
         breakdown.textContent = '';
-        breakdownRows(q).forEach(function (r) {
+        breakdownRows(q).forEach(function (r, k) {
           var row = document.createElement('div');
           var dt = document.createElement('dt');
           var dd = document.createElement('dd');
-          dt.textContent = r[0];
+          var dot = document.createElement('span');
+          dot.className = 'est__dot est__dot--' + k;
+          dot.setAttribute('aria-hidden', 'true');
+          dt.appendChild(dot);
+          dt.appendChild(document.createTextNode(r[0]));
           dd.textContent = money(cfg, r[1]);
           row.appendChild(dt);
           row.appendChild(dd);
@@ -182,6 +217,14 @@
 
     picker.addEventListener('change', render);
     qtyInput.addEventListener('input', render);
+    [].forEach.call(qtyWrap.querySelectorAll('[data-step]'), function (btn) {
+      btn.addEventListener('click', function () {
+        var max = parseInt(qtyInput.max, 10) || 99;
+        var next = clamp((parseInt(qtyInput.value, 10) || 1) + parseInt(btn.getAttribute('data-step'), 10), 1, max);
+        qtyInput.value = next;
+        render();
+      });
+    });
     cta.addEventListener('click', function (e) { if (cta.getAttribute('aria-disabled') === 'true') e.preventDefault(); });
     render();
 
@@ -280,7 +323,7 @@
 
   if (typeof module !== 'undefined' && module.exports) {
     module.exports = {
-      calcQuote: calcQuote, breakdownRows: breakdownRows,
+      calcQuote: calcQuote, breakdownRows: breakdownRows, vizSegments: vizSegments,
       buildSubmissionPayload: buildSubmissionPayload, validateLead: validateLead
     };
   }

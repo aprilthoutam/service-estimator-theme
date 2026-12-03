@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { calcQuote, breakdownRows, buildSubmissionPayload, validateLead } = require('../service-estimator-theme/modules/service-estimator.module/module.js');
+const { calcQuote, breakdownRows, vizSegments, buildSubmissionPayload, validateLead } = require('../service-estimator-theme/modules/service-estimator.module/module.js');
 const { matchesArea } = require('../service-estimator-theme/modules/service-areas.module/module.js');
 const { parseStat, formatStat } = require('../service-estimator-theme/modules/hero.module/module.js');
 
@@ -122,4 +122,21 @@ test('stat formatting restores grouping, decimals and affixes', () => {
   assert.equal(formatStat(parseStat('12,000+'), 6543.2), '6,543+');
   assert.equal(formatStat(parseStat('4.9★'), 2.456), '2.5★');
   assert.equal(formatStat(parseStat('< 60 min'), 60), '< 60 min');
+});
+
+test('viz segments split the total by cost part and sum to exactly 100', () => {
+  const q = calcQuote({ ...cfg, tax_rate: 8.25 }, { service: 'leak_repair', urgency: 'emergency', qty: 3 });
+  const seg = vizSegments(q);
+  assert.equal(seg.length, 4);
+  assert.equal(Math.round(seg.reduce((a, b) => a + b, 0) * 100) / 100, 100);
+  assert.ok(seg[0] > seg[2], 'service share exceeds the flat trip fee share');
+  assert.ok(seg[3] > 0, 'tax segment present when a rate is configured');
+});
+
+test('viz segments show zero for absent parts (no urgency fee, no tax)', () => {
+  const q = calcQuote(cfg, { service: 'drain_cleaning', urgency: 'standard' });
+  const seg = vizSegments(q);
+  assert.equal(seg[1], 0);
+  assert.equal(seg[3], 0);
+  assert.equal(Math.round((seg[0] + seg[2]) * 100) / 100, 100);
 });

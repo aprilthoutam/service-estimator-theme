@@ -20,75 +20,91 @@
   }) %}
 {% endfor %}
 
-<section class="est section section--alt" id="estimator" data-estimator aria-labelledby="est-heading-{{ name }}">
+<section class="est" id="estimator" data-estimator aria-labelledby="est-heading-{{ name }}">
   <div class="wrap">
-    <p class="eyebrow">Step 1 · Your estimate</p>
-    <h2 id="est-heading-{{ name }}">{{ module.heading }}</h2>
-    <p class="est__sub">{{ module.subheading }}</p>
-    <ol class="est__steps" aria-hidden="true">
-      <li class="is-active"><b>1</b><span>Choose service</span></li>
-      <li class="is-active"><b>2</b><span>Pick urgency</span></li>
-      <li><b>3</b><span>Get quote &amp; dispatch</span></li>
-    </ol>
-
     {% if module.services|length == 0 %}
       <p class="est__empty">No services configured yet. Add service options in the Page Editor.</p>
     {% else %}
-    <div class="est__grid">
-      <form class="est__picker" novalidate onsubmit="return false">
-        <fieldset class="est__fieldset">
-          <legend>1. What do you need?</legend>
-          <div class="est__cards">
-            {% for s in module.services %}
-              <label class="est__card reveal" data-tilt="7">
-                <input type="radio" name="service" value="{{ s.slug }}" {% if loop.first %}checked{% endif %}>
-                <span class="est__card-body">
-                  {% if s.popular %}<span class="est__badge">Most popular</span>{% endif %}
-                  <span class="est__icon">{{ est_icon(s.icon) }}</span>
-                  <strong>{{ s.title }}</strong>
-                  <span class="est__desc">{{ s.description }}</span>
-                  <span class="est__from">From {{ module.currency_symbol }}{{ s.base_price }} <small>{{ s.price_unit }}</small></span>
-                </span>
-              </label>
-            {% endfor %}
-          </div>
-        </fieldset>
-
-        <fieldset class="est__fieldset">
-          <legend>2. How soon?</legend>
-          <div class="est__urgency">
-            {% for u in module.urgency_levels %}
-              <label class="est__pill reveal {% if u.is_emergency %}est__pill--emergency{% endif %}" data-tilt="5">
-                <input type="radio" name="urgency" value="{{ u.slug }}" {% if loop.first %}checked{% endif %}>
-                <span><strong>{{ u.title }}</strong>
-                  <small>{{ u.description }}</small>
-                  {% if u.multiplier > 1 or u.flat_fee > 0 %}
-                    <small class="est__surcharge">+{{ ((u.multiplier - 1) * 100)|round|int }}%{% if u.flat_fee > 0 %} + {{ module.currency_symbol }}{{ u.flat_fee }}{% endif %}</small>
-                  {% endif %}
-                </span>
-              </label>
-            {% endfor %}
-          </div>
-        </fieldset>
-
-        <div class="est__qty" hidden>
-          <label for="est-qty-{{ name }}">3. How many? <span data-qty-unit></span></label>
-          <input id="est-qty-{{ name }}" type="number" name="qty" min="1" value="1" inputmode="numeric">
+    <div class="est__app reveal">
+      <header class="est__head">
+        <div>
+          <p class="eyebrow">Instant estimate</p>
+          <h2 id="est-heading-{{ name }}">{{ module.heading }}</h2>
+          <p class="est__sub">{{ module.subheading }}</p>
         </div>
-      </form>
+        <ol class="est__steps" aria-hidden="true">
+          <li class="is-active"><b>1</b><span>Service</span></li>
+          <li class="is-active"><b>2</b><span>Urgency</span></li>
+          <li><b>3</b><span>Dispatch</span></li>
+        </ol>
+      </header>
 
-      <aside class="est__result reveal" aria-label="Your estimate">
-        <p class="est__label"><span class="est__live"><i aria-hidden="true"></i>Live</span> Your estimated quote</p>
-        <p class="est__total" data-total aria-hidden="true">{{ module.currency_symbol }}{{ module.services[0].base_price }}</p>
-        <p class="sr-only" role="status" aria-live="polite" data-total-sr></p>
-        {% if module.show_breakdown %}
-          <dl class="est__breakdown" data-breakdown></dl>
-        {% endif %}
-        <p class="est__emergency" data-emergency-note hidden>{{ module.emergency_note }}</p>
-        <p class="est__error" data-error role="alert" hidden></p>
-        <a class="btn est__cta" href="#quote-form-{{ name }}">Request this quote</a>
-        <p class="est__disclaimer">{{ module.disclaimer }}</p>
-      </aside>
+      <div class="est__body">
+        <form class="est__picker" novalidate onsubmit="return false">
+          <fieldset class="est__fieldset">
+            <legend><span class="est__n">1</span> What do you need?</legend>
+            <div class="est__cards">
+              {% for s in module.services %}
+                <label class="est__card" data-tilt="7">
+                  <input type="radio" name="service" value="{{ s.slug }}" {% if loop.first %}checked{% endif %}>
+                  <span class="est__card-body">
+                    {% if s.popular %}<span class="est__badge">Popular</span>{% endif %}
+                    <span class="est__icon">{{ est_icon(s.icon) }}</span>
+                    <strong>{{ s.title }}</strong>
+                    <span class="est__desc">{{ s.description }}</span>
+                    <span class="est__from">From {{ module.currency_symbol }}{{ s.base_price }} <small>{{ s.price_unit }}</small></span>
+                    <span class="est__tick" aria-hidden="true"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+                  </span>
+                </label>
+              {% endfor %}
+            </div>
+          </fieldset>
+
+          <fieldset class="est__fieldset">
+            <legend><span class="est__n">2</span> How soon do you need us?</legend>
+            <div class="est__urgency" data-urgency style="--n: {{ module.urgency_levels|length }}">
+              {% for u in module.urgency_levels %}
+                <label class="est__pill">
+                  <input type="radio" name="urgency" value="{{ u.slug }}" data-desc="{{ u.description }}" data-emg="{{ 'true' if u.is_emergency else 'false' }}" {% if loop.first %}checked{% endif %}>
+                  <span><strong>{{ u.title }}</strong>
+                    {% if u.multiplier > 1 or u.flat_fee > 0 %}
+                      <small class="est__surcharge">+{{ ((u.multiplier - 1) * 100)|round|int }}%{% if u.flat_fee > 0 %} + {{ module.currency_symbol }}{{ u.flat_fee }}{% endif %}</small>
+                    {% else %}
+                      <small>Base rate</small>
+                    {% endif %}
+                  </span>
+                </label>
+              {% endfor %}
+            </div>
+            <p class="est__note" data-urgency-note aria-live="polite"></p>
+          </fieldset>
+
+          <div class="est__qty" hidden>
+            <span class="est__qty-label" id="est-qty-label-{{ name }}"><span class="est__n">3</span> How many? <em data-qty-unit></em></span>
+            <div class="est__stepper">
+              <button type="button" data-step="-1" aria-label="Decrease quantity">−</button>
+              <input id="est-qty-{{ name }}" type="number" name="qty" min="1" value="1" inputmode="numeric" aria-labelledby="est-qty-label-{{ name }}">
+              <button type="button" data-step="1" aria-label="Increase quantity">+</button>
+            </div>
+          </div>
+        </form>
+
+        <aside class="est__result" aria-label="Your estimate">
+          <div class="est__ticket">
+            <p class="est__label"><span class="est__live"><i aria-hidden="true"></i>Live</span> Your estimate</p>
+            <p class="est__total" data-total aria-hidden="true">{{ module.currency_symbol }}{{ module.services[0].base_price }}</p>
+            <p class="sr-only" role="status" aria-live="polite" data-total-sr></p>
+            <div class="est__viz" data-viz aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+            {% if module.show_breakdown %}
+              <dl class="est__breakdown" data-breakdown></dl>
+            {% endif %}
+            <p class="est__emergency" data-emergency-note hidden>{{ module.emergency_note }}</p>
+            <p class="est__error" data-error role="alert" hidden></p>
+            <a class="btn est__cta" href="#quote-form-{{ name }}">Request this quote</a>
+            <p class="est__disclaimer">{{ module.disclaimer }}</p>
+          </div>
+        </aside>
+      </div>
     </div>
 
     <div class="est__formwrap reveal" id="quote-form-{{ name }}" data-formwrap>
