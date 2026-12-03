@@ -12,9 +12,9 @@
       <h1 class="reveal" style="--d:.08s">{{ module.headline }}</h1>
       <p class="hero__sub reveal" style="--d:.16s">{{ module.subcopy }}</p>
       <p class="hero__cta reveal" style="--d:.24s">
-        <a class="btn btn--lg" href="#estimator">{{ module.primary_cta_label }}</a>
+        <a class="btn btn--lg btn--primary" href="#estimator">{{ module.primary_cta_label }} <span aria-hidden="true">↓</span></a>
         {% if module.show_emergency_cta %}
-          <a class="btn btn--lg btn--emergency" href="tel:{{ module.phone_e164 }}">Emergency? Call now</a>
+          <a class="hero__call" href="tel:{{ module.phone_e164 }}">Emergency? <strong>Call now</strong></a>
         {% endif %}
       </p>
       {% if module.stats %}

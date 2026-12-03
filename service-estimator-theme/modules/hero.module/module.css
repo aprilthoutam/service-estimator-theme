@@ -135,3 +135,15 @@
 .preview__amount.is-swap { animation: swapIn .5s cubic-bezier(.34,1.56,.64,1); }
 @keyframes swapIn { 0% { transform: translateY(10px) scale(.96); opacity: .4; } 100% { transform: none; opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .preview__rows i, .preview__amount.is-swap { animation: none; } }
+
+/* Calculator is the primary action; the phone call is a quiet secondary link. */
+.hero__cta { align-items: center; gap: 14px 22px; }
+.hero .btn--primary { min-height: 62px; padding: 0 36px; font-size: 1.12rem; position: relative; background: #fff; color: #0b2a6f; box-shadow: 0 14px 34px rgba(0,0,0,.35); animation: ctaGlow 2.6s ease-in-out infinite; }
+.hero .btn--primary span { display: inline-block; margin-left: 8px; animation: nudge 1.6s ease-in-out infinite; }
+@keyframes ctaGlow { 0%, 100% { box-shadow: 0 14px 34px rgba(0,0,0,.35), 0 0 0 0 rgba(255,255,255,.45); } 50% { box-shadow: 0 14px 34px rgba(0,0,0,.35), 0 0 0 12px rgba(255,255,255,0); } }
+@keyframes nudge { 50% { transform: translateY(4px); } }
+.hero__call { color: rgba(255,255,255,.85); text-decoration: none; font-size: .95rem; border-bottom: 1px dashed rgba(255,255,255,.4); padding-bottom: 2px; }
+.hero__call strong { color: #fff; }
+.hero__call:hover { color: #fff; border-bottom-style: solid; }
+@media (max-width: 560px) { .hero .btn--primary { width: 100%; } .hero__call { width: 100%; text-align: center; border-bottom: 0; padding: 4px 0; } }
+@media (prefers-reduced-motion: reduce) { .hero .btn--primary, .hero .btn--primary span { animation: none; } }
