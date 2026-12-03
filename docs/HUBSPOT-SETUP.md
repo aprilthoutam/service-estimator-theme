@@ -36,4 +36,4 @@ Pipeline **Plumbing Dispatch**: Estimate Requested > Emergency Dispatch > Schedu
 - Verified end to end on the live page: Emergency Water Heater $549.75 and Emergency Burst Pipe $724.75 → *Emergency Dispatch*; Same-day Leak Repair ×2 $536.50 → *Estimate Requested*.
 
 ## 6. Page
-Marketing > Website > Website Pages > Create > select the **Service Estimator Landing** template (coded). Add the form + HubDB table in the module fields, publish on the `*.hs-sites.com` domain.
+Marketing > Landing Pages > Create > from scratch > theme **Service Estimator Theme** > select the **Service Estimator Landing** template (coded). Add the form + HubDB table in the module fields, publish on the `*.hs-sites.com` domain.

@@ -239,7 +239,7 @@
     "default": [
       {
         "slug": "standard",
-        "description": "Next available (usually 1–3 days)",
+        "description": "Next available (usually 1\u20133 days)",
         "multiplier": 1,
         "flat_fee": 0,
         "is_emergency": false,
@@ -323,6 +323,7 @@
     "label": "HubSpot form (needs hidden fields: plumbing_service_type, urgency_level, estimated_quote_amount)",
     "type": "form",
     "default": {
+      "form_id": "de9156e4-f0e8-4743-b980-9353e56f53a7",
       "response_type": "inline",
       "message": "Thanks! A dispatcher will contact you shortly."
     }
@@ -427,12 +428,12 @@
         "name": "text",
         "label": "Text",
         "type": "text",
-        "default": "Fixed Price – No Hidden Fees"
+        "default": "Fixed Price \u2013 No Hidden Fees"
       }
     ],
     "default": [
       {
-        "text": "Fixed Price – No Hidden Fees"
+        "text": "Fixed Price \u2013 No Hidden Fees"
       },
       {
         "text": "Qualified & Experienced Technicians"
