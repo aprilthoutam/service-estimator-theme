@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { calcQuote, breakdownRows, vizSegments, buildSubmissionPayload, validateLead } = require('../service-estimator-theme/modules/service-estimator.module/module.js');
+const { calcQuote, quoteBounds, breakdownRows, vizSegments, buildSubmissionPayload, validateLead } = require('../service-estimator-theme/modules/service-estimator.module/module.js');
 const { matchesArea } = require('../service-estimator-theme/modules/service-areas.module/module.js');
 const { parseStat, formatStat } = require('../service-estimator-theme/modules/hero.module/module.js');
 
@@ -144,4 +144,11 @@ test('viz segments show zero for absent parts (no urgency fee, no tax)', () => {
   assert.equal(seg[1], 0);
   assert.equal(seg[3], 0);
   assert.equal(Math.round((seg[0] + seg[2]) * 100) / 100, 100);
+});
+
+test('quoteBounds gives the legitimate min/max per urgency and skips ineligible combos', () => {
+  const b = quoteBounds(cfg);
+  assert.deepEqual(b.standard, { min: 158, max: 984 });      // fixture x1 .. leak x5
+  assert.equal(b.same_day.min, 212.75);                       // fixture x1: 119*1.25+25+39
+  assert.deepEqual(b.emergency, { min: 339.75, max: 1767.75 }); // fixture excluded (not eligible)
 });

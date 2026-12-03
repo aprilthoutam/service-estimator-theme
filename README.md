@@ -33,8 +33,8 @@ docs/                                HubSpot setup checklist, Loom script
 - **Safe defaults:** emergency is blocked for ineligible services; quantity is clamped; empty HubDB/unset form show editor-friendly messages.
 
 ## Known limitations and next steps
-- **Quote is computed client-side.** The amount sent to HubSpot can be edited by a determined visitor. Production fix: recompute from service, urgency and quantity in a serverless function or workflow before creating the Deal.
-- **Routing trusts the submitted `urgency_level`.** Same fix as above.
+- **Quote is computed client-side.** A workflow "Needs review" branch now catches amounts outside the legitimate range for the urgency (thresholds derived from `quoteBounds()`, tested) and emails instead of creating a Deal. An attacker can still choose any amount inside the valid range, so the production fix remains server-side recomputation (serverless function) before creating the Deal.
+- **Routing trusts the submitted `urgency_level`**, bounded by the same range check.
 - **Workflow is minimal:** Emergency leads now trigger an internal email alert plus a High-priority call task, but there is no owner assignment, Slack alert or customer confirmation email.
 - **Native form embed not used** (see "Forms API, not the embed"). A toggleable embed fallback could be added.
 - **No automated Lighthouse or screen-reader audit** has been run; responsiveness was checked manually at 390px and desktop.

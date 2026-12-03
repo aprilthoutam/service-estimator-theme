@@ -24,8 +24,13 @@ Pipeline **Plumbing Dispatch**: Estimate Requested > Emergency Dispatch > Schedu
 
 ## 5. Workflow: "Plumbing - Quote Routing" (contact-based) – as built
 - **Trigger:** Form submission = "Plumbing Quote Request". **Records can repeat runs: ON** (otherwise a returning customer never gets a second Deal).
-- **Branch on Contact `urgency_level`:**
-  - **Emergency** (is any of `emergency`): Create Deal "EMERGENCY - Plumbing dispatch request" in pipeline *Plumbing Dispatch*, stage **Emergency Dispatch**, Amount = contact `estimated_quote_amount` → associate to the contact → **Call task, due immediately, High priority** ("CALL NOW - emergency plumbing lead") → associate task → **Send internal email notification** to the account owner ("EMERGENCY plumbing dispatch - call customer now"). Verified: the run completes with "Sent internal email notification."
+- **Branch order matters (first match wins):**
+  1. **Emergency**: `urgency_level` is `emergency` AND `estimated_quote_amount` is between **339.75 and 1767.75**.
+  2. **Needs review** (amount sanity check): `urgency_level` is `emergency` (anything that reaches here failed the range above), OR amount < **158**, OR amount > **1767.75**. Action: internal email "REVIEW: quote amount does not match service/urgency". **No deal is created** until a person checks it.
+  3. **Fallback** (Standard / Same-day).
+  - The numbers come from `quoteBounds(cfg)` in `module.js` (unit-tested). **If you change prices, urgency multipliers, fees or max quantities, recompute the bounds and update this branch.** Current output: standard 158-984, same-day 212.75-1245.25, emergency 339.75-1767.75.
+  - This detects gross tampering and stale price lists; it is not a substitute for server-side pricing (an attacker can still pick any amount inside the valid range).
+  - **Emergency** branch actions: Create Deal "EMERGENCY - Plumbing dispatch request" in pipeline *Plumbing Dispatch*, stage **Emergency Dispatch**, Amount = contact `estimated_quote_amount` → associate to the contact → **Call task, due immediately, High priority** ("CALL NOW - emergency plumbing lead") → associate task → **Send internal email notification** to the account owner ("EMERGENCY plumbing dispatch - call customer now"). Verified: the run completes with "Sent internal email notification."
   - **Fallback (Standard / Same-day):** Create Deal "Plumbing estimate request", stage **Estimate Requested**, Amount = `estimated_quote_amount` → associate → **Call task due in 1 business day** ("Confirm appointment and quote with customer") → associate task.
 - Not built (reasonable next steps): owner assignment/rotation, Slack alerts, customer confirmation email, a flag-for-review branch when the amount does not match the service and urgency.
 - Verified end to end on the live page: Emergency Water Heater $549.75 and Emergency Burst Pipe $724.75 → *Emergency Dispatch*; Same-day Leak Repair ×2 $536.50 → *Estimate Requested*.

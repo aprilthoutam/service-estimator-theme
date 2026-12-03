@@ -35,6 +35,27 @@
     };
   }
 
+  /**
+   * Lowest and highest legitimate total per urgency, derived from the same config as calcQuote.
+   * Used to set the workflow's "suspicious amount" thresholds so they never drift from the prices.
+   */
+  function quoteBounds(cfg) {
+    var out = {};
+    (cfg.urgency || []).forEach(function (u) {
+      var min = Infinity, max = -Infinity;
+      (cfg.services || []).forEach(function (s) {
+        var top = s.allow_quantity ? Math.max(1, parseInt(s.max_qty, 10) || 1) : 1;
+        for (var qty = 1; qty <= top; qty++) {
+          var q = calcQuote(cfg, { service: s.slug, urgency: u.slug, qty: qty });
+          if (q.error) continue;
+          min = Math.min(min, q.total); max = Math.max(max, q.total);
+        }
+      });
+      if (min !== Infinity) out[u.slug] = { min: min, max: max };
+    });
+    return out;
+  }
+
   /** Ordered [label, amount] rows for the price breakdown (zero tax row omitted). */
   function breakdownRows(q) {
     var rows = [
@@ -323,7 +344,7 @@
 
   if (typeof module !== 'undefined' && module.exports) {
     module.exports = {
-      calcQuote: calcQuote, breakdownRows: breakdownRows, vizSegments: vizSegments,
+      calcQuote: calcQuote, quoteBounds: quoteBounds, breakdownRows: breakdownRows, vizSegments: vizSegments,
       buildSubmissionPayload: buildSubmissionPayload, validateLead: validateLead
     };
   }
