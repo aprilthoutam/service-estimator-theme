@@ -35,7 +35,7 @@ docs/                                HubSpot setup checklist, Loom script
 ## Known limitations and next steps
 - **Quote is computed client-side.** The amount sent to HubSpot can be edited by a determined visitor. Production fix: recompute from service, urgency and quantity in a serverless function or workflow before creating the Deal.
 - **Routing trusts the submitted `urgency_level`.** Same fix as above.
-- **Workflow is minimal:** no owner assignment or internal email/Slack alert for Emergency leads, and no customer confirmation email.
+- **Workflow is minimal:** Emergency leads now trigger an internal email alert plus a High-priority call task, but there is no owner assignment, Slack alert or customer confirmation email.
 - **Native form embed not used** (see "Forms API, not the embed"). A toggleable embed fallback could be added.
 - **No automated Lighthouse or screen-reader audit** has been run; responsiveness was checked manually at 390px and desktop.
 

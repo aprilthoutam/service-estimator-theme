@@ -25,9 +25,9 @@ Pipeline **Plumbing Dispatch**: Estimate Requested > Emergency Dispatch > Schedu
 ## 5. Workflow: "Plumbing - Quote Routing" (contact-based) – as built
 - **Trigger:** Form submission = "Plumbing Quote Request". **Records can repeat runs: ON** (otherwise a returning customer never gets a second Deal).
 - **Branch on Contact `urgency_level`:**
-  - **Emergency** (is any of `emergency`): Create Deal "EMERGENCY - Plumbing dispatch request" in pipeline *Plumbing Dispatch*, stage **Emergency Dispatch**, Amount = contact `estimated_quote_amount` → associate to the contact → **Call task, due immediately, High priority** ("CALL NOW - emergency plumbing lead") → associate task.
+  - **Emergency** (is any of `emergency`): Create Deal "EMERGENCY - Plumbing dispatch request" in pipeline *Plumbing Dispatch*, stage **Emergency Dispatch**, Amount = contact `estimated_quote_amount` → associate to the contact → **Call task, due immediately, High priority** ("CALL NOW - emergency plumbing lead") → associate task → **Send internal email notification** to the account owner ("EMERGENCY plumbing dispatch - call customer now"). Verified: the run completes with "Sent internal email notification."
   - **Fallback (Standard / Same-day):** Create Deal "Plumbing estimate request", stage **Estimate Requested**, Amount = `estimated_quote_amount` → associate → **Call task due in 1 business day** ("Confirm appointment and quote with customer") → associate task.
-- Not built (reasonable next steps): owner assignment/rotation, internal Slack/email alerts, customer confirmation email.
+- Not built (reasonable next steps): owner assignment/rotation, Slack alerts, customer confirmation email, a flag-for-review branch when the amount does not match the service and urgency.
 - Verified end to end on the live page: Emergency Water Heater $549.75 and Emergency Burst Pipe $724.75 → *Emergency Dispatch*; Same-day Leak Repair ×2 $536.50 → *Estimate Requested*.
 
 ## 6. Page
