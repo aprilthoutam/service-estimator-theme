@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="{{ html_lang }}" {{ html_lang_dir }}>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ content.html_title }}</title>
+  <meta name="description" content="{{ content.meta_description }}">
+  <meta property="og:title" content="{{ content.html_title }}">
+  <meta property="og:description" content="{{ content.meta_description }}">
+  <meta name="theme-color" content="{{ theme.brand.primary.color }}">
+  <link rel="stylesheet" href="{{ get_asset_url('../../css/main.css') }}">
+  {{ standard_header_includes }}
+  {% block head_extra %}{% endblock %}
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Plumber",
+    "name": {{ theme.brand.company_name|tojson }},
+    "telephone": {{ theme.brand.phone|tojson }},
+    "url": {{ content.absolute_url|tojson }},
+    "openingHours": "Mo-Su 00:00-23:59",
+    "priceRange": "$$"
+  }
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  {% include "../partials/header.html" %}
+  <main id="main">
+    {% block body %}{% endblock %}
+  </main>
+  {% include "../partials/footer.html" %}
+  <script src="{{ get_asset_url('../../js/main.js') }}" defer></script>
+  {{ standard_footer_includes }}
+</body>
+</html>

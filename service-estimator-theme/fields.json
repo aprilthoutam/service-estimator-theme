@@ -1,0 +1,30 @@
+[
+  {
+    "name": "brand",
+    "label": "Brand",
+    "type": "group",
+    "children": [
+      { "name": "company_name", "label": "Company name", "type": "text", "default": "BlueWave Plumbing" },
+      { "name": "phone", "label": "Dispatch phone", "type": "text", "default": "(555) 010-0199" },
+      { "name": "phone_e164", "label": "Dispatch phone (tel: link, E.164)", "type": "text", "default": "+15550100199" },
+      { "name": "primary", "label": "Primary color", "type": "color", "default": { "color": "#0b5fff", "opacity": 100 } },
+      { "name": "primary_dark", "label": "Primary (dark)", "type": "color", "default": { "color": "#073fb0", "opacity": 100 } },
+      { "name": "emergency", "label": "Emergency accent", "type": "color", "default": { "color": "#d92d20", "opacity": 100 } },
+      { "name": "ink", "label": "Text color", "type": "color", "default": { "color": "#0f172a", "opacity": 100 } },
+      { "name": "surface", "label": "Surface color", "type": "color", "default": { "color": "#f4f7fb", "opacity": 100 } }
+    ]
+  },
+  {
+    "name": "typography",
+    "label": "Typography",
+    "type": "group",
+    "children": [
+      {
+        "name": "body_font",
+        "label": "Font stack",
+        "type": "text",
+        "default": "system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif"
+      }
+    ]
+  }
+]

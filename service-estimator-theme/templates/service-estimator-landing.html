@@ -1,0 +1,14 @@
+<!--
+  templateType: page
+  isAvailableForNewContent: true
+  label: Service Estimator Landing
+-->
+{% extends "./layouts/base.html" %}
+
+{% block body %}
+  {# Coded template: modules are placed explicitly (not drag-and-drop only), yet every
+     module stays editable in the Page Editor via its fields.json. #}
+  {% module "hero" path="../modules/hero.module" %}
+  {% module "estimator" path="../modules/service-estimator.module" %}
+  {% module "service_areas" path="../modules/service-areas.module" %}
+{% endblock %}
