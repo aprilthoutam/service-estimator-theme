@@ -1,7 +1,8 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { calcQuote, breakdownRows } = require('../service-estimator-theme/modules/service-estimator.module/module.js');
+const { calcQuote, breakdownRows, buildSubmissionPayload, validateLead } = require('../service-estimator-theme/modules/service-estimator.module/module.js');
 const { matchesArea } = require('../service-estimator-theme/modules/service-areas.module/module.js');
+const { parseStat, formatStat } = require('../service-estimator-theme/modules/hero.module/module.js');
 
 const cfg = {
   trip_fee: 39,
@@ -81,4 +82,44 @@ test('breakdown rows sum to the total and omit a zero tax row', () => {
 test('breakdown rows include tax when a rate is configured', () => {
   const q = calcQuote({ ...cfg, tax_rate: 10 }, { service: 'drain_cleaning', urgency: 'standard' });
   assert.deepEqual(breakdownRows(q).at(-1), ['Tax', q.tax]);
+});
+
+test('submission payload carries the computed quote into the three CRM fields', () => {
+  const q = calcQuote(cfg, { service: 'drain_cleaning', urgency: 'emergency' });
+  const p = buildSubmissionPayload(
+    { firstname: ' Ada ', lastname: '', email: 'ada@acme.dev', phone: '', address: '1 Main St' },
+    q, { pageUri: 'https://x.test/p', pageName: 'Estimator', hutk: 'abc123' });
+  const byName = Object.fromEntries(p.fields.map((f) => [f.name, f.value]));
+  assert.equal(byName.plumbing_service_type, 'drain_cleaning');
+  assert.equal(byName.urgency_level, 'emergency');
+  assert.equal(byName.estimated_quote_amount, '339.75');
+  assert.equal(byName.firstname, 'Ada');
+  assert.equal('lastname' in byName, false);
+  assert.equal('phone' in byName, false);
+  assert.deepEqual(p.context, { pageUri: 'https://x.test/p', pageName: 'Estimator', hutk: 'abc123' });
+});
+
+test('submission payload omits hutk when no tracking cookie exists', () => {
+  const q = calcQuote(cfg, { service: 'drain_cleaning', urgency: 'standard' });
+  const p = buildSubmissionPayload({ firstname: 'A', email: 'a@b.co' }, q, { pageUri: 'u', pageName: 'n', hutk: '' });
+  assert.equal('hutk' in p.context, false);
+});
+
+test('lead validation requires first name and a plausible email', () => {
+  assert.deepEqual(Object.keys(validateLead({ firstname: '', email: 'nope' })).sort(), ['email', 'firstname']);
+  assert.deepEqual(validateLead({ firstname: 'A', email: 'a@b.co' }), {});
+});
+
+test('stat parsing handles prefixes, suffixes, grouping and decimals', () => {
+  assert.deepEqual(parseStat('12,000+'), { prefix: '', value: 12000, decimals: 0, grouping: true, suffix: '+' });
+  assert.deepEqual(parseStat('4.9★'), { prefix: '', value: 4.9, decimals: 1, grouping: false, suffix: '★' });
+  assert.equal(parseStat('< 60 min').value, 60);
+  assert.equal(parseStat('24/7').value, 24);
+  assert.equal(parseStat('Always'), null);
+});
+
+test('stat formatting restores grouping, decimals and affixes', () => {
+  assert.equal(formatStat(parseStat('12,000+'), 6543.2), '6,543+');
+  assert.equal(formatStat(parseStat('4.9★'), 2.456), '2.5★');
+  assert.equal(formatStat(parseStat('< 60 min'), 60), '< 60 min');
 });

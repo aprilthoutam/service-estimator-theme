@@ -1,3 +1,4 @@
+{% macro est_icon(kind) %}<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{% if kind == "leak" %}<path d="M12 2.7s7 7.1 7 12a7 7 0 0 1-14 0c0-4.9 7-12 7-12z"/>{% elif kind == "heater" %}<path d="M12 22c4 0 7-2.7 7-7 0-3-2-5-3-7-.5 2-2 3-3 3 0-3-1-6-4-8 0 4-4 6-4 12 0 4.3 3 7 7 7z"/>{% elif kind == "fixture" %}<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/>{% elif kind == "burst" %}<path d="M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/>{% else %}<path d="M4 7h11a5 5 0 0 1 5 5v8"/><path d="M4 7v5h5"/><path d="M17 20h6"/>{% endif %}</svg>{% endmacro %}
 {# Build the config consumed by module.js. Everything the quote needs is editable in fields.json. #}
 {% set cfg = {
   "services": [],
@@ -8,13 +9,13 @@
 } %}
 {% for s in module.services %}
   {% do cfg.services.append({
-    "slug": s.slug, "name": s.name, "base_price": s.base_price, "price_unit": s.price_unit,
+    "slug": s.slug, "name": s.title, "base_price": s.base_price, "price_unit": s.price_unit,
     "allow_quantity": s.allow_quantity, "max_qty": s.max_qty, "emergency_eligible": s.emergency_eligible
   }) %}
 {% endfor %}
 {% for u in module.urgency_levels %}
   {% do cfg.urgency.append({
-    "slug": u.slug, "label": u.label, "multiplier": u.multiplier,
+    "slug": u.slug, "label": u.title, "multiplier": u.multiplier,
     "flat_fee": u.flat_fee, "is_emergency": u.is_emergency
   }) %}
 {% endfor %}
@@ -24,6 +25,11 @@
     <p class="eyebrow">Step 1 · Your estimate</p>
     <h2 id="est-heading-{{ name }}">{{ module.heading }}</h2>
     <p class="est__sub">{{ module.subheading }}</p>
+    <ol class="est__steps" aria-hidden="true">
+      <li class="is-active"><b>1</b><span>Choose service</span></li>
+      <li class="is-active"><b>2</b><span>Pick urgency</span></li>
+      <li><b>3</b><span>Get quote &amp; dispatch</span></li>
+    </ol>
 
     {% if module.services|length == 0 %}
       <p class="est__empty">No services configured yet. Add service options in the Page Editor.</p>
@@ -34,11 +40,12 @@
           <legend>1. What do you need?</legend>
           <div class="est__cards">
             {% for s in module.services %}
-              <label class="est__card">
+              <label class="est__card reveal" data-tilt="7">
                 <input type="radio" name="service" value="{{ s.slug }}" {% if loop.first %}checked{% endif %}>
                 <span class="est__card-body">
                   {% if s.popular %}<span class="est__badge">Most popular</span>{% endif %}
-                  <strong>{{ s.name }}</strong>
+                  <span class="est__icon">{{ est_icon(s.icon) }}</span>
+                  <strong>{{ s.title }}</strong>
                   <span class="est__desc">{{ s.description }}</span>
                   <span class="est__from">From {{ module.currency_symbol }}{{ s.base_price }} <small>{{ s.price_unit }}</small></span>
                 </span>
@@ -51,9 +58,9 @@
           <legend>2. How soon?</legend>
           <div class="est__urgency">
             {% for u in module.urgency_levels %}
-              <label class="est__pill {% if u.is_emergency %}est__pill--emergency{% endif %}">
+              <label class="est__pill reveal {% if u.is_emergency %}est__pill--emergency{% endif %}" data-tilt="5">
                 <input type="radio" name="urgency" value="{{ u.slug }}" {% if loop.first %}checked{% endif %}>
-                <span><strong>{{ u.label }}</strong>
+                <span><strong>{{ u.title }}</strong>
                   <small>{{ u.description }}</small>
                   {% if u.multiplier > 1 or u.flat_fee > 0 %}
                     <small class="est__surcharge">+{{ ((u.multiplier - 1) * 100)|round|int }}%{% if u.flat_fee > 0 %} + {{ module.currency_symbol }}{{ u.flat_fee }}{% endif %}</small>
@@ -70,9 +77,10 @@
         </div>
       </form>
 
-      <aside class="est__result" aria-live="polite" aria-atomic="true">
-        <p class="est__label">Your estimated quote</p>
-        <p class="est__total" data-total>{{ module.currency_symbol }}{{ module.services[0].base_price }}</p>
+      <aside class="est__result reveal" aria-label="Your estimate">
+        <p class="est__label"><span class="est__live"><i aria-hidden="true"></i>Live</span> Your estimated quote</p>
+        <p class="est__total" data-total aria-hidden="true">{{ module.currency_symbol }}{{ module.services[0].base_price }}</p>
+        <p class="sr-only" role="status" aria-live="polite" data-total-sr></p>
         {% if module.show_breakdown %}
           <dl class="est__breakdown" data-breakdown></dl>
         {% endif %}
@@ -83,25 +91,57 @@
       </aside>
     </div>
 
-    <div class="est__formwrap" id="quote-form-{{ name }}">
+    <div class="est__formwrap reveal" id="quote-form-{{ name }}" data-formwrap>
       <h3>{{ module.form_heading }}</h3>
       {% if module.form.form_id %}
-        <div class="est__form" data-form-target
-             data-portal-id="{{ portal_id }}" data-form-id="{{ module.form.form_id }}"></div>
-        <noscript><p>Please enable JavaScript to request a quote, or call {{ theme.brand.phone }}.</p></noscript>
+        <p class="est__summary" data-summary aria-live="polite"></p>
+        <form class="est__lead" data-lead-form novalidate
+              data-portal-id="{{ portal_id }}" data-form-id="{{ module.form.form_id }}">
+          <div class="est__row">
+            <div class="est__field"><label for="lf-first-{{ name }}">First name</label>
+              <input id="lf-first-{{ name }}" name="firstname" type="text" autocomplete="given-name" required></div>
+            <div class="est__field"><label for="lf-last-{{ name }}">Last name</label>
+              <input id="lf-last-{{ name }}" name="lastname" type="text" autocomplete="family-name"></div>
+          </div>
+          <div class="est__field"><label for="lf-email-{{ name }}">Email</label>
+            <input id="lf-email-{{ name }}" name="email" type="email" autocomplete="email" inputmode="email" required></div>
+          <div class="est__row">
+            <div class="est__field"><label for="lf-phone-{{ name }}">Phone <span>(for dispatch)</span></label>
+              <input id="lf-phone-{{ name }}" name="phone" type="tel" autocomplete="tel" inputmode="tel"></div>
+            <div class="est__field"><label for="lf-addr-{{ name }}">Street address</label>
+              <input id="lf-addr-{{ name }}" name="address" type="text" autocomplete="street-address"></div>
+          </div>
+          <p class="est__form-error" data-form-error role="alert" hidden></p>
+          <button class="btn btn--lg est__submit" type="submit" data-submit>
+            <span data-submit-label>Request dispatch</span>
+            <span class="est__spinner" aria-hidden="true"></span>
+          </button>
+          <p class="est__legal">By submitting you agree to be contacted about your request. Estimate only; final price confirmed on site.</p>
+        </form>
+        <div class="est__success" data-success hidden tabindex="-1">
+          <svg viewBox="0 0 52 52" width="72" height="72" aria-hidden="true"><circle class="est__check-circle" cx="26" cy="26" r="24" fill="none" stroke="currentColor" stroke-width="3"/><path class="est__check-mark" d="M15 27l8 8 14-16" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <h4 data-success-title>Request received</h4>
+          <p data-success-text>A dispatcher will contact you shortly.</p>
+        </div>
+        <noscript><p>Please enable JavaScript to request a quote, or call {{ module.fallback_phone }}.</p></noscript>
       {% else %}
         <p class="est__empty">Select a HubSpot form in the Page Editor (module field: "HubSpot form").</p>
       {% endif %}
+    </div>
+
+    <div class="est__bar" data-bar aria-hidden="true">
+      <div><small>Your quote</small><strong data-bar-total></strong></div>
+      <a class="btn" href="#quote-form-{{ name }}" tabindex="-1">Request</a>
     </div>
 
     {# Static no-JS pricing table = progressive enhancement + SEO-friendly price transparency #}
     <details class="est__table">
       <summary>See all starting prices</summary>
       <table>
-        <thead><tr><th>Service</th>{% for u in module.urgency_levels %}<th>{{ u.label }}</th>{% endfor %}</tr></thead>
+        <thead><tr><th>Service</th>{% for u in module.urgency_levels %}<th>{{ u.title }}</th>{% endfor %}</tr></thead>
         <tbody>
         {% for s in module.services %}
-          <tr><th scope="row">{{ s.name }}</th>
+          <tr><th scope="row">{{ s.title }}</th>
             {% for u in module.urgency_levels %}
               {% if u.is_emergency and not s.emergency_eligible %}
                 <td>n/a</td>

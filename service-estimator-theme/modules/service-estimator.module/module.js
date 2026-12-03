@@ -1,12 +1,18 @@
 /* Service Estimator – module.js
- * calcQuote() is a pure function (unit-tested in /tests). The DOM wiring below only
- * runs in a browser, so the same file is loadable by Node for testing. */
+ * Pure, unit-tested functions (calcQuote, breakdownRows, buildSubmissionPayload) are
+ * separated from the DOM wiring so this file also loads in Node for testing.
+ *
+ * Why the HubSpot Forms API instead of the embed script? The embed renders in a
+ * cross-origin iframe, so the page cannot write the computed quote into hidden CRM
+ * fields. Submitting to the same HubSpot form via its public API keeps the submission
+ * attributed to that form (workflow trigger, form analytics) while giving us full control. */
 (function (root) {
   'use strict';
 
   var round2 = function (n) { return Math.round((n + Number.EPSILON) * 100) / 100; };
   var clamp = function (n, lo, hi) { return Math.min(Math.max(n, lo), hi); };
 
+  /* ------------------------------ pure logic ------------------------------ */
   function calcQuote(cfg, sel) {
     var svc = (cfg.services || []).filter(function (s) { return s.slug === sel.service; })[0];
     var urg = (cfg.urgency || []).filter(function (u) { return u.slug === sel.urgency; })[0];
@@ -29,7 +35,7 @@
     };
   }
 
-  /** Pure: ordered [label, amount] rows for the price breakdown (zero tax row omitted). */
+  /** Ordered [label, amount] rows for the price breakdown (zero tax row omitted). */
   function breakdownRows(q) {
     var rows = [
       ['Service' + (q.qty > 1 ? ' × ' + q.qty : ''), q.base],
@@ -40,15 +46,62 @@
     return rows;
   }
 
+  /** Builds the HubSpot Forms API (v3) payload. Empty optional fields are omitted. */
+  function buildSubmissionPayload(values, quote, ctx) {
+    var fields = [];
+    ['firstname', 'lastname', 'email', 'phone', 'address'].forEach(function (name) {
+      var v = String(values[name] == null ? '' : values[name]).trim();
+      if (v) fields.push({ name: name, value: v });
+    });
+    fields.push({ name: 'plumbing_service_type', value: quote.service });
+    fields.push({ name: 'urgency_level', value: quote.urgency });
+    fields.push({ name: 'estimated_quote_amount', value: String(quote.total) });
+
+    var context = { pageUri: ctx.pageUri, pageName: ctx.pageName };
+    if (ctx.hutk) context.hutk = ctx.hutk;
+    return { fields: fields, context: context };
+  }
+
+  /** Light client-side validation; HubSpot re-validates server-side. */
+  function validateLead(values) {
+    var errors = {};
+    if (!String(values.firstname || '').trim()) errors.firstname = 'Please enter your first name.';
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(values.email || '').trim())) errors.email = 'Please enter a valid email address.';
+    return errors;
+  }
+
   function money(cfg, n) {
     return (cfg.currency || '$') + n.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   }
 
-  /* ---------- DOM wiring (browser only) ---------- */
+  /* ------------------------------ DOM wiring ------------------------------ */
+  var reduceMotion = function () {
+    return root.matchMedia && root.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  };
+
+  function tween(from, to, ms, onFrame) {
+    if (reduceMotion() || from === to) { onFrame(to); return; }
+    var start = null;
+    function step(ts) {
+      if (start === null) start = ts;
+      var p = Math.min((ts - start) / ms, 1);
+      var eased = 1 - Math.pow(1 - p, 3);
+      onFrame(from + (to - from) * eased);
+      if (p < 1) root.requestAnimationFrame(step);
+    }
+    root.requestAnimationFrame(step);
+  }
+
+  function readCookie(name) {
+    var m = document.cookie.match(new RegExp('(?:^|; )' + name + '=([^;]*)'));
+    return m ? decodeURIComponent(m[1]) : '';
+  }
+
   function initEstimator(el) {
     var cfg = JSON.parse(el.querySelector('[data-estimator-config]').textContent);
-    var form = el.querySelector('.est__picker');
+    var picker = el.querySelector('.est__picker');
     var totalEl = el.querySelector('[data-total]');
+    var totalSr = el.querySelector('[data-total-sr]');
     var breakdown = el.querySelector('[data-breakdown]');
     var note = el.querySelector('[data-emergency-note]');
     var err = el.querySelector('[data-error]');
@@ -56,14 +109,32 @@
     var qtyWrap = el.querySelector('.est__qty');
     var qtyInput = qtyWrap.querySelector('input');
     var unit = qtyWrap.querySelector('[data-qty-unit]');
+    var summary = el.querySelector('[data-summary]');
+    var bar = el.querySelector('[data-bar]');
+    var barTotal = el.querySelector('[data-bar-total]');
     var latest = null;
+    var shown = null;
 
     function selection() {
       return {
-        service: (form.querySelector('[name=service]:checked') || {}).value,
-        urgency: (form.querySelector('[name=urgency]:checked') || {}).value,
+        service: (picker.querySelector('[name=service]:checked') || {}).value,
+        urgency: (picker.querySelector('[name=urgency]:checked') || {}).value,
         qty: qtyInput.value
       };
+    }
+
+    function setTotal(q) {
+      var from = shown === null ? q.total : shown;
+      shown = q.total;
+      tween(from, q.total, 450, function (v) {
+        var text = money(cfg, round2(v));
+        totalEl.textContent = text;
+        if (barTotal) barTotal.textContent = text;
+      });
+      totalEl.classList.remove('is-bump');
+      void totalEl.offsetWidth; // restart CSS animation
+      totalEl.classList.add('is-bump');
+      if (totalSr) totalSr.textContent = 'Estimated quote ' + money(cfg, q.total);
     }
 
     function render() {
@@ -81,17 +152,20 @@
           ? 'Emergency dispatch isn\'t available for this service. Please choose Standard or Same-day, or call us.'
           : 'Please choose a service and urgency.';
         totalEl.textContent = '—';
+        if (barTotal) barTotal.textContent = '—';
         if (breakdown) breakdown.textContent = '';
         note.hidden = true;
         cta.setAttribute('aria-disabled', 'true');
+        if (summary) summary.textContent = '';
         return;
       }
       latest = q;
-      totalEl.textContent = money(cfg, q.total);
+      setTotal(q);
       note.hidden = !q.isEmergency;
       el.classList.toggle('est--emergency', q.isEmergency);
+      if (summary) summary.textContent = q.serviceName + ' · ' + q.urgencyLabel + ' · ' + money(cfg, q.total);
       if (breakdown) {
-        // textContent only: labels originate from editor-controlled fields, never inject as HTML.
+        // textContent only: labels come from editor-controlled fields, never inject as HTML.
         breakdown.textContent = '';
         breakdownRows(q).forEach(function (r) {
           var row = document.createElement('div');
@@ -104,55 +178,98 @@
           breakdown.appendChild(row);
         });
       }
-      syncHidden();
     }
 
-    /* --- HubSpot form: write the quote into hidden CRM properties --- */
-    var formEl = null;
-    function syncHidden() {
-      if (!formEl || !latest) return;
-      var vals = {
-        plumbing_service_type: latest.service,
-        urgency_level: latest.urgency,
-        estimated_quote_amount: String(latest.total)
-      };
-      Object.keys(vals).forEach(function (k) {
-        var input = formEl.querySelector('input[name="' + k + '"], select[name="' + k + '"]');
-        if (!input) return;
-        input.value = vals[k];
-        input.dispatchEvent(new Event('input', { bubbles: true }));
-        input.dispatchEvent(new Event('change', { bubbles: true }));
-      });
-    }
-
-    function mountForm() {
-      var target = el.querySelector('[data-form-target]');
-      if (!target || !root.hbspt) return;
-      target.id = target.id || 'est-form-' + Math.random().toString(36).slice(2, 8);
-      root.hbspt.forms.create({
-        portalId: target.getAttribute('data-portal-id'),
-        formId: target.getAttribute('data-form-id'),
-        target: '#' + target.id,
-        onFormReady: function ($form) {
-          formEl = $form && $form[0] ? $form[0] : $form;
-          syncHidden();
-        },
-        onBeforeFormSubmit: function () { syncHidden(); }
-      });
-    }
-
-    form.addEventListener('change', render);
+    picker.addEventListener('change', render);
     qtyInput.addEventListener('input', render);
     cta.addEventListener('click', function (e) { if (cta.getAttribute('aria-disabled') === 'true') e.preventDefault(); });
     render();
 
-    if (root.hbspt) { mountForm(); }
-    else {
-      var s = document.createElement('script');
-      s.src = 'https://js.hsforms.net/forms/embed/v2.js';
-      s.charset = 'utf-8';
-      s.onload = mountForm;
-      document.head.appendChild(s);
+    initLeadForm(el, cfg, function () { return latest; });
+    initMobileBar(el, bar);
+  }
+
+  function initLeadForm(el, cfg, getQuote) {
+    var form = el.querySelector('[data-lead-form]');
+    if (!form) return;
+    var errBox = form.querySelector('[data-form-error]');
+    var submit = form.querySelector('[data-submit]');
+    var label = form.querySelector('[data-submit-label]');
+    var success = el.querySelector('[data-success]');
+    var successTitle = el.querySelector('[data-success-title]');
+    var successText = el.querySelector('[data-success-text]');
+
+    function showError(msg) { errBox.textContent = msg; errBox.hidden = !msg; }
+
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      showError('');
+      var quote = getQuote();
+      if (!quote) { showError('Please choose a valid service and urgency above first.'); return; }
+
+      var values = {};
+      ['firstname', 'lastname', 'email', 'phone', 'address'].forEach(function (n) { values[n] = form.elements[n].value; });
+      var problems = validateLead(values);
+      var first = Object.keys(problems)[0];
+      if (first) { showError(problems[first]); form.elements[first].focus(); return; }
+
+      var payload = buildSubmissionPayload(values, quote, {
+        pageUri: root.location.href.split('#')[0],
+        pageName: document.title,
+        hutk: readCookie('hubspotutk')
+      });
+      var url = 'https://api.hsforms.com/submissions/v3/integration/submit/' +
+        encodeURIComponent(form.getAttribute('data-portal-id')) + '/' + encodeURIComponent(form.getAttribute('data-form-id'));
+
+      form.classList.add('is-busy');
+      submit.disabled = true;
+      label.textContent = 'Sending…';
+
+      root.fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) })
+        .then(function (res) { return res.json().catch(function () { return {}; }).then(function (body) { return { ok: res.ok, body: body }; }); })
+        .then(function (r) {
+          if (!r.ok) {
+            var msg = (r.body.errors && r.body.errors[0] && r.body.errors[0].message) || r.body.message || 'Something went wrong.';
+            throw new Error(msg);
+          }
+          form.hidden = true;
+          el.querySelector('.est__summary').hidden = true;
+          if (quote.isEmergency) {
+            successTitle.textContent = 'Emergency dispatch requested';
+            successText.textContent = 'Our on-call team is being alerted now. Keep your phone nearby — we\'ll call you within minutes.';
+            success.classList.add('is-emergency');
+          } else {
+            successTitle.textContent = 'Request received';
+            successText.textContent = 'Thanks ' + values.firstname.trim() + '! We\'ll confirm your appointment and quote shortly.';
+          }
+          success.hidden = false;
+          success.focus();
+        })
+        .catch(function (ex) {
+          showError(ex.message + ' Please try again or call us directly.');
+          submit.disabled = false;
+          label.textContent = 'Request dispatch';
+        })
+        .then(function () { form.classList.remove('is-busy'); });
+    });
+  }
+
+  /* Mobile sticky quote bar: visible while the estimator is on screen and the form is not. */
+  function initMobileBar(el, bar) {
+    if (!bar || !('IntersectionObserver' in root)) return;
+    var formWrap = el.querySelector('[data-formwrap]');
+    var inEstimator = false;
+    var inForm = false;
+    function update() { bar.classList.toggle('is-visible', inEstimator && !inForm); }
+    new root.IntersectionObserver(function (entries) {
+      entries.forEach(function (e) { inEstimator = e.isIntersecting; });
+      update();
+    }, { threshold: 0.05 }).observe(el);
+    if (formWrap) {
+      new root.IntersectionObserver(function (entries) {
+        entries.forEach(function (e) { inForm = e.isIntersecting; });
+        update();
+      }, { threshold: 0.2 }).observe(formWrap);
     }
   }
 
@@ -161,5 +278,10 @@
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
   }
 
-  if (typeof module !== 'undefined' && module.exports) module.exports = { calcQuote: calcQuote, breakdownRows: breakdownRows };
+  if (typeof module !== 'undefined' && module.exports) {
+    module.exports = {
+      calcQuote: calcQuote, breakdownRows: breakdownRows,
+      buildSubmissionPayload: buildSubmissionPayload, validateLead: validateLead
+    };
+  }
 })(typeof window !== 'undefined' ? window : globalThis);
