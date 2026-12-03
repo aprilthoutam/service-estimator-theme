@@ -46,4 +46,12 @@ npm test                 # unit tests (node:test)
 npx hs account auth      # paste a Personal Access Key when prompted
 npm run upload           # uploads theme to Design Manager
 ```
+### CI/CD (GitHub Actions)
+`.github/workflows/ci.yml` runs the tests on every push and PR. On pushes to `main` (after tests pass) it uploads the theme with `hs cms upload --use-env`, using the `hubspot-sandbox` environment. One-time setup, run in your own terminal so the token never passes through chat or shell history:
+```bash
+gh secret set HUBSPOT_ACCOUNT_ID --env hubspot-sandbox --repo aprilthoutam/service-estimator-theme
+gh secret set HUBSPOT_PERSONAL_ACCESS_KEY --env hubspot-sandbox --repo aprilthoutam/service-estimator-theme
+```
+`gh` prompts for each value (paste the HubSpot Personal Access Key from Settings > Development > Keys). Note: an upload updates the theme files but a changed page template still needs the page re-published once from the editor.
+
 CRM setup (properties, HubDB, form, pipeline, workflow): see [docs/HUBSPOT-SETUP.md](docs/HUBSPOT-SETUP.md).

@@ -1,8 +1,14 @@
-name: CI
+name: CI/CD
+
 on:
   push:
     branches: [main]
   pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
 jobs:
   test:
     runs-on: ubuntu-latest
@@ -11,4 +17,32 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: node --test "tests/*.test.js"
+          cache: npm
+      - run: npm ci
+      - run: npm test
+
+  deploy:
+    # Only deploy from main, and only after tests pass. Pull requests never see the secrets.
+    needs: test
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    environment: hubspot-sandbox
+    concurrency:
+      group: hubspot-deploy
+      cancel-in-progress: false
+    env:
+      HUBSPOT_PERSONAL_ACCESS_KEY: ${{ secrets.HUBSPOT_PERSONAL_ACCESS_KEY }}
+      HUBSPOT_ACCOUNT_ID: ${{ secrets.HUBSPOT_ACCOUNT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Check secrets are configured
+        run: |
+          test -n "$HUBSPOT_PERSONAL_ACCESS_KEY" || { echo "::error::Missing secret HUBSPOT_PERSONAL_ACCESS_KEY"; exit 1; }
+          test -n "$HUBSPOT_ACCOUNT_ID" || { echo "::error::Missing secret HUBSPOT_ACCOUNT_ID"; exit 1; }
+      - name: Upload theme to HubSpot Design Manager
+        run: npx hs cms upload service-estimator-theme service-estimator-theme --use-env
