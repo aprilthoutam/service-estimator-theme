@@ -1,0 +1,19 @@
+[
+  { "name": "heading", "label": "Heading", "type": "text", "default": "How dispatch works" },
+  { "name": "subheading", "label": "Subheading", "type": "text", "default": "From estimate to technician at your door, in three simple steps." },
+  {
+    "name": "steps",
+    "label": "Steps",
+    "type": "group",
+    "occurrence": { "min": 2, "max": 5, "default": 3 },
+    "children": [
+      { "name": "title", "label": "Title", "type": "text", "default": "Step" },
+      { "name": "text", "label": "Text", "type": "text", "default": "" }
+    ],
+    "default": [
+      { "title": "Get your instant quote", "text": "Pick the service and how soon you need us. Your price updates live, with a full breakdown." },
+      { "title": "Request dispatch", "text": "Share your contact details. Emergency requests go straight to our on-call team; others get a confirmed appointment." },
+      { "title": "We fix it right", "text": "A licensed technician arrives, confirms the final price before starting, and stands behind the work." }
+    ]
+  }
+]

@@ -1,0 +1,15 @@
+<section class="how section section--alt" id="how-it-works">
+  <div class="wrap">
+    <h2 class="how__title reveal">{{ module.heading }}</h2>
+    <p class="how__sub reveal">{{ module.subheading }}</p>
+    <ol class="how__steps">
+      {% for s in module.steps %}
+        <li class="how__step reveal" data-tilt="6" style="--d:{{ loop.index0 * 0.12 }}s">
+          <span class="how__num" aria-hidden="true">{{ loop.index }}</span>
+          <h3>{{ s.title }}</h3>
+          <p>{{ s.text }}</p>
+        </li>
+      {% endfor %}
+    </ol>
+  </div>
+</section>

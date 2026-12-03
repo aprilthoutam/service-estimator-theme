@@ -1,6 +1,12 @@
 <header class="site-header">
   <div class="wrap">
-    <a class="brand-name" href="/">{{ theme.brand.company_name }}</a>
-    <a class="btn" href="tel:{{ theme.brand.phone_e164 }}">Call {{ theme.brand.phone }}</a>
+    <a class="brand" href="/" aria-label="{{ brand.name }} home">
+      <span class="brand__mark" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.7s7 7.1 7 12a7 7 0 0 1-14 0c0-4.9 7-12 7-12z"/></svg></span>
+      <span class="brand-name">{{ brand.name }}</span>
+    </a>
+    <div class="header__meta">
+      <a class="header__phone" href="tel:{{ brand.tel }}">{{ brand.phone }}</a>
+      <a class="btn header__btn" href="#estimator"><span class="header__btn-long">Get instant quote</span><span class="header__btn-short">Get quote</span></a>
+    </div>
   </div>
 </header>

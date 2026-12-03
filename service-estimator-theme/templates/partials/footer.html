@@ -1,7 +1,22 @@
 <footer class="site-footer">
   <div class="wrap">
-    <p>&copy; {{ local_dt|format_datetime('yyyy') }} {{ theme.brand.company_name }} &middot; 24/7 emergency dispatch &middot;
-      <a href="tel:{{ theme.brand.phone_e164 }}">{{ theme.brand.phone }}</a></p>
-    <p>Quotes are estimates; a licensed technician confirms the final price on site.</p>
+    <div class="footer__grid">
+      <div>
+        <h2 class="footer__title">{{ brand.name }}</h2>
+        <p>Licensed, bonded and insured plumbers. Upfront pricing and 24/7 emergency dispatch across Greater Austin.</p>
+      </div>
+      <div>
+        <h2 class="footer__title">Contact</h2>
+        <p><a href="tel:{{ brand.tel }}">{{ brand.phone }}</a></p>
+        <p>Open 24 hours, 7 days a week</p>
+      </div>
+      <div>
+        <h2 class="footer__title">Explore</h2>
+        <p><a href="#estimator">Instant estimate</a></p>
+        <p><a href="#how-it-works">How it works</a></p>
+        <p><a href="#service-areas">Service areas</a></p>
+      </div>
+    </div>
+    <p class="footer__legal">&copy; {{ local_dt|format_datetime('yyyy') }} {{ brand.name }}. Quotes are estimates; a licensed technician confirms the final price on site before work begins.</p>
   </div>
 </footer>

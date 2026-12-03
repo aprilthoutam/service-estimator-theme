@@ -1,13 +1,19 @@
+{# Site-level constants shared by the header/footer partials and JSON-LD (theme fields.json cannot hold text). #}
+{% set brand = {"name": "FlowFix Plumbing", "phone": "(555) 010-0199", "tel": "+15550100199"} %}
 <!doctype html>
 <html lang="{{ html_lang }}" {{ html_lang_dir }}>
 <head>
   <meta charset="utf-8">
+  <script>document.documentElement.classList.add('js')</script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{{ content.html_title }}</title>
   <meta name="description" content="{{ content.meta_description }}">
   <meta property="og:title" content="{{ content.html_title }}">
   <meta property="og:description" content="{{ content.meta_description }}">
   <meta name="theme-color" content="{{ theme.brand.primary.color }}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
   <link rel="stylesheet" href="{{ get_asset_url('../../css/main.css') }}">
   {{ standard_header_includes }}
   {% block head_extra %}{% endblock %}
@@ -15,8 +21,8 @@
   {
     "@context": "https://schema.org",
     "@type": "Plumber",
-    "name": {{ theme.brand.company_name|tojson }},
-    "telephone": {{ theme.brand.phone|tojson }},
+    "name": {{ brand.name|tojson }},
+    "telephone": {{ brand.phone|tojson }},
     "url": {{ content.absolute_url|tojson }},
     "openingHours": "Mo-Su 00:00-23:59",
     "priceRange": "$$"

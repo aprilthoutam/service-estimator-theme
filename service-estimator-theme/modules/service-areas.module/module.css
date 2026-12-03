@@ -11,3 +11,8 @@
 .areas__zips, .areas__eta { margin: 6px 0 0; font-size: .92rem; color: var(--muted, #475569); }
 .areas__em { color: var(--emergency, #d92d20); }
 .areas__empty, .areas__none { background: #fff4d6; padding: 10px 12px; border-radius: 10px; }
+
+.areas__item { transition: transform .25s, box-shadow .25s, border-color .25s; }
+.areas__item:hover { transform: translateY(-4px); box-shadow: 0 18px 36px rgba(15, 23, 42, .1); border-color: #9db9f5; }
+.areas__controls input[type=search] { border-radius: 14px; transition: border-color .15s, box-shadow .15s; }
+.areas__controls input[type=search]:focus { outline: none; border-color: var(--brand, #0b5fff); box-shadow: 0 0 0 4px rgba(11, 95, 255, .15); }

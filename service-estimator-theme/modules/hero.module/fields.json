@@ -1,21 +1,206 @@
 [
-  { "name": "eyebrow", "label": "Eyebrow", "type": "text", "default": "Licensed plumbers · 24/7" },
-  { "name": "headline", "label": "Headline", "type": "text", "default": "Get an instant plumbing quote. Get a plumber fast." },
-  { "name": "subcopy", "label": "Subcopy", "type": "text", "default": "Pick your service and urgency, see your estimate in seconds, and we dispatch the right technician." },
-  { "name": "primary_cta_label", "label": "Primary CTA label", "type": "text", "default": "Get my estimate" },
-  { "name": "show_emergency_cta", "label": "Show emergency call button", "type": "boolean", "default": true },
+  {
+    "name": "eyebrow",
+    "label": "Eyebrow",
+    "type": "text",
+    "default": "Licensed & insured · Serving Greater Austin"
+  },
+  {
+    "name": "headline",
+    "label": "Headline",
+    "type": "text",
+    "default": "Know your plumbing price in 10 seconds."
+  },
+  {
+    "name": "subcopy",
+    "label": "Subcopy",
+    "type": "text",
+    "default": "Pick the job and how fast you need us. Our calculator shows a transparent, itemized quote instantly, then dispatches a licensed plumber to your door."
+  },
+  {
+    "name": "primary_cta_label",
+    "label": "Primary CTA label",
+    "type": "text",
+    "default": "Calculate my quote"
+  },
+  {
+    "name": "show_emergency_cta",
+    "label": "Show emergency call button",
+    "type": "boolean",
+    "default": true
+  },
+  {
+    "name": "phone_e164",
+    "label": "Emergency phone (E.164, e.g. +15550100199)",
+    "type": "text",
+    "default": "+15550100199"
+  },
+  {
+    "name": "stats",
+    "label": "Stat strip",
+    "type": "group",
+    "occurrence": {
+      "min": 0,
+      "max": 4,
+      "default": 3
+    },
+    "children": [
+      {
+        "name": "value",
+        "label": "Value",
+        "type": "text",
+        "default": "4.9★"
+      },
+      {
+        "name": "caption",
+        "label": "Label",
+        "type": "text",
+        "default": "Average rating"
+      }
+    ],
+    "default": [
+      {
+        "value": "4.9★",
+        "caption": "Average rating"
+      },
+      {
+        "value": "12,000+",
+        "caption": "Jobs completed"
+      },
+      {
+        "value": "< 60 min",
+        "caption": "Emergency response"
+      }
+    ]
+  },
+  {
+    "name": "chip_eta_label",
+    "label": "Floating chip 1 – label",
+    "type": "text",
+    "default": "Technician en route"
+  },
+  {
+    "name": "chip_eta_value",
+    "label": "Floating chip 1 – value",
+    "type": "text",
+    "default": "ETA 18 min"
+  },
+  {
+    "name": "chip_quote_label",
+    "label": "Floating chip 2 – label",
+    "type": "text",
+    "default": "Instant quote ready"
+  },
+  {
+    "name": "chip_quote_value",
+    "label": "Floating chip 2 – value",
+    "type": "text",
+    "default": "$168.00"
+  },
+  {
+    "name": "panel_badge",
+    "label": "Panel badge",
+    "type": "text",
+    "default": "Live quote preview"
+  },
+  {
+    "name": "panel_title",
+    "label": "Panel title",
+    "type": "text",
+    "default": "See exactly what you'll pay"
+  },
+  {
+    "name": "scenarios",
+    "label": "Live preview scenarios (cycle automatically)",
+    "type": "group",
+    "occurrence": {
+      "min": 1,
+      "max": 5,
+      "default": 3
+    },
+    "children": [
+      {
+        "name": "job",
+        "label": "Job",
+        "type": "text",
+        "default": "Drain Cleaning"
+      },
+      {
+        "name": "speed",
+        "label": "Urgency",
+        "type": "text",
+        "default": "Standard"
+      },
+      {
+        "name": "amount",
+        "label": "Amount",
+        "type": "number",
+        "default": 168
+      },
+      {
+        "name": "is_emergency",
+        "label": "Emergency styling",
+        "type": "boolean",
+        "default": false
+      }
+    ],
+    "default": [
+      {
+        "job": "Drain Cleaning",
+        "speed": "Standard",
+        "amount": 168,
+        "is_emergency": false
+      },
+      {
+        "job": "Leak Repair × 2",
+        "speed": "Same-day",
+        "amount": 536.5,
+        "is_emergency": false
+      },
+      {
+        "job": "Water Heater Service",
+        "speed": "Emergency",
+        "amount": 549.75,
+        "is_emergency": true
+      }
+    ]
+  },
+  {
+    "name": "panel_cta",
+    "label": "Panel button label",
+    "type": "text",
+    "default": "Calculate your exact quote"
+  },
   {
     "name": "trust_points",
     "label": "Trust points",
     "type": "group",
-    "occurrence": { "min": 0, "max": 4, "default": 3 },
+    "occurrence": {
+      "min": 0,
+      "max": 6,
+      "default": 4
+    },
     "children": [
-      { "name": "text", "label": "Text", "type": "text", "default": "Upfront pricing" }
+      {
+        "name": "text",
+        "label": "Text",
+        "type": "text",
+        "default": "Upfront pricing"
+      }
     ],
     "default": [
-      { "text": "Upfront pricing" },
-      { "text": "Background-checked pros" },
-      { "text": "Under-60-minute emergency response" }
+      {
+        "text": "Upfront, transparent pricing"
+      },
+      {
+        "text": "Background-checked, licensed pros"
+      },
+      {
+        "text": "24/7 emergency dispatch"
+      },
+      {
+        "text": "Satisfaction-guaranteed workmanship"
+      }
     ]
   }
 ]

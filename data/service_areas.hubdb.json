@@ -1,0 +1,131 @@
+{
+  "name": "service_areas",
+  "label": "Service Areas",
+  "useForPages": false,
+  "allowPublicApiAccess": true,
+  "columns": [
+    {
+      "name": "city",
+      "label": "City",
+      "type": "TEXT"
+    },
+    {
+      "name": "zip_codes",
+      "label": "ZIP codes",
+      "type": "TEXT"
+    },
+    {
+      "name": "response_time_min",
+      "label": "Response time (min)",
+      "type": "NUMBER"
+    },
+    {
+      "name": "emergency_available",
+      "label": "Emergency available",
+      "type": "BOOLEAN"
+    },
+    {
+      "name": "tier",
+      "label": "Tier",
+      "type": "SELECT",
+      "options": [
+        {
+          "name": "core",
+          "label": "Core",
+          "type": "option"
+        },
+        {
+          "name": "extended",
+          "label": "Extended",
+          "type": "option"
+        }
+      ]
+    }
+  ],
+  "rows": [
+    {
+      "values": {
+        "city": "Austin Downtown",
+        "zip_codes": "78701, 78702, 78703",
+        "response_time_min": 35,
+        "emergency_available": 1,
+        "tier": {
+          "name": "core",
+          "type": "option"
+        }
+      }
+    },
+    {
+      "values": {
+        "city": "Round Rock",
+        "zip_codes": "78664, 78665, 78681",
+        "response_time_min": 45,
+        "emergency_available": 1,
+        "tier": {
+          "name": "core",
+          "type": "option"
+        }
+      }
+    },
+    {
+      "values": {
+        "city": "Cedar Park",
+        "zip_codes": "78613, 78630",
+        "response_time_min": 50,
+        "emergency_available": 1,
+        "tier": {
+          "name": "core",
+          "type": "option"
+        }
+      }
+    },
+    {
+      "values": {
+        "city": "Georgetown",
+        "zip_codes": "78626, 78628, 78633",
+        "response_time_min": 60,
+        "emergency_available": 1,
+        "tier": {
+          "name": "extended",
+          "type": "option"
+        }
+      }
+    },
+    {
+      "values": {
+        "city": "Pflugerville",
+        "zip_codes": "78660, 78691",
+        "response_time_min": 55,
+        "emergency_available": 1,
+        "tier": {
+          "name": "extended",
+          "type": "option"
+        }
+      }
+    },
+    {
+      "values": {
+        "city": "Lakeway",
+        "zip_codes": "78734, 78738",
+        "response_time_min": 70,
+        "emergency_available": 0,
+        "tier": {
+          "name": "extended",
+          "type": "option"
+        }
+      }
+    },
+    {
+      "values": {
+        "city": "Dripping Springs",
+        "zip_codes": "78620",
+        "response_time_min": 90,
+        "emergency_available": 0,
+        "tier": {
+          "name": "extended",
+          "type": "option"
+        }
+      }
+    }
+  ]
+}

@@ -1,18 +1,78 @@
-<section class="hero section">
-  <div class="wrap">
-    {% if module.eyebrow %}<p class="eyebrow">{{ module.eyebrow }}</p>{% endif %}
-    <h1>{{ module.headline }}</h1>
-    <p class="hero__sub">{{ module.subcopy }}</p>
-    <p class="hero__cta">
-      <a class="btn" href="#estimator">{{ module.primary_cta_label }}</a>
-      {% if module.show_emergency_cta %}
-        <a class="btn btn--emergency" href="tel:{{ theme.brand.phone_e164 }}">Emergency? Call now</a>
-      {% endif %}
-    </p>
-    {% if module.trust_points %}
-    <ul class="hero__trust">
-      {% for p in module.trust_points %}<li>{{ p.text }}</li>{% endfor %}
-    </ul>
-    {% endif %}
+<section class="hero" data-hero>
+  <div class="hero__bg" aria-hidden="true">
+    <span class="hero__blob hero__blob--1"></span>
+    <span class="hero__blob hero__blob--2"></span>
+    <span class="hero__blob hero__blob--3"></span>
+    <span class="hero__lines"></span>
   </div>
+
+  <div class="wrap hero__grid">
+    <div class="hero__copy">
+      {% if module.eyebrow %}<p class="hero__pill reveal"><span class="hero__dot" aria-hidden="true"></span>{{ module.eyebrow }}</p>{% endif %}
+      <h1 class="reveal" style="--d:.08s">{{ module.headline }}</h1>
+      <p class="hero__sub reveal" style="--d:.16s">{{ module.subcopy }}</p>
+      <p class="hero__cta reveal" style="--d:.24s">
+        <a class="btn btn--lg" href="#estimator">{{ module.primary_cta_label }}</a>
+        {% if module.show_emergency_cta %}
+          <a class="btn btn--lg btn--emergency" href="tel:{{ module.phone_e164 }}">Emergency? Call now</a>
+        {% endif %}
+      </p>
+      {% if module.stats %}
+      <dl class="hero__stats reveal" style="--d:.32s">
+        {% for s in module.stats %}
+          <div><dt data-count="{{ s.value }}">{{ s.value }}</dt><dd>{{ s.caption }}</dd></div>
+        {% endfor %}
+      </dl>
+      {% endif %}
+      {% if module.trust_points %}
+      <ul class="hero__trust hero__trust--strip reveal" style="--d:.4s">
+        {% for p in module.trust_points %}
+          <li><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="currentColor" opacity=".25"/><path d="M7 12.5l3.2 3.2L17 9" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>{{ p.text }}</li>
+        {% endfor %}
+      </ul>
+      {% endif %}
+    </div>
+
+    <div class="hero__scene reveal" style="--d:.2s" aria-hidden="false">
+      <div class="scene__stage" data-tilt="10">
+        <aside class="hero__panel" aria-label="Live quote preview" data-preview>
+          <p class="hero__panel-badge"><span class="hero__dot hero__dot--live" aria-hidden="true"></span>{{ module.panel_badge }}</p>
+          <h2>{{ module.panel_title }}</h2>
+          {% set first = module.scenarios|first %}
+          <div class="preview__amount" data-preview-amount aria-live="off">${{ first.amount }}</div>
+          <div class="preview__meta">
+            <span class="preview__job" data-preview-job>{{ first.job }}</span>
+            <span class="preview__speed {% if first.is_emergency %}is-emergency{% endif %}" data-preview-speed>{{ first.speed }}</span>
+          </div>
+          <ul class="preview__rows" aria-hidden="true">
+            <li><span>Service</span><i></i></li><li><span>Urgency</span><i></i></li><li><span>Trip / diagnostic</span><i></i></li>
+          </ul>
+          <ol class="preview__dots" aria-hidden="true">{% for sc in module.scenarios %}<li class="{% if loop.first %}is-on{% endif %}"></li>{% endfor %}</ol>
+          <script type="application/json" data-preview-data>{{ module.scenarios|tojson }}</script>
+          <a class="btn preview__cta" href="#estimator">{{ module.panel_cta }} <span aria-hidden="true">↓</span></a>
+        </aside>
+
+        <div class="chip chip--eta" aria-hidden="true">
+          <span class="chip__ico"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg></span>
+          <span class="chip__txt"><small>{{ module.chip_eta_label }}</small><strong>{{ module.chip_eta_value }}</strong>
+            <i class="chip__bar"><b></b></i></span>
+        </div>
+        <div class="chip chip--quote" aria-hidden="true">
+          <span class="chip__txt"><small>{{ module.chip_quote_label }}</small><strong>{{ module.chip_quote_value }}</strong></span>
+          <span class="chip__ok"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+        </div>
+
+        <svg class="drop drop--1" viewBox="0 0 48 64" width="64" height="86" aria-hidden="true"><defs><linearGradient id="dg1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8fc0ff"/><stop offset="1" stop-color="#2f7bff"/></linearGradient></defs><path d="M24 2C24 2 4 26 4 41a20 20 0 0 0 40 0C44 26 24 2 24 2z" fill="url(#dg1)"/><ellipse cx="17" cy="38" rx="4" ry="8" fill="#fff" opacity=".45" transform="rotate(18 17 38)"/></svg>
+        <svg class="drop drop--2" viewBox="0 0 48 64" width="40" height="54" aria-hidden="true"><path d="M24 2C24 2 4 26 4 41a20 20 0 0 0 40 0C44 26 24 2 24 2z" fill="url(#dg1)"/><ellipse cx="17" cy="38" rx="4" ry="8" fill="#fff" opacity=".45" transform="rotate(18 17 38)"/></svg>
+        <svg class="drop drop--3" viewBox="0 0 48 64" width="28" height="38" aria-hidden="true"><path d="M24 2C24 2 4 26 4 41a20 20 0 0 0 40 0C44 26 24 2 24 2z" fill="url(#dg1)"/></svg>
+        <span class="ring ring--1" aria-hidden="true"></span>
+        <span class="ring ring--2" aria-hidden="true"></span>
+      </div>
+    </div>
+  </div>
+
+  <svg class="hero__wave" viewBox="0 0 2880 120" preserveAspectRatio="none" aria-hidden="true">
+    <path class="wave wave--back" d="M0 60 C 240 10 480 110 720 60 S 1200 10 1440 60 S 1920 110 2160 60 S 2640 10 2880 60 V120 H0z"/>
+    <path class="wave wave--front" d="M0 80 C 240 40 480 120 720 80 S 1200 40 1440 80 S 1920 120 2160 80 S 2640 40 2880 80 V120 H0z"/>
+  </svg>
 </section>

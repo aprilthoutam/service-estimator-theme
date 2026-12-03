@@ -1,0 +1,26 @@
+.how__title, .how__sub { text-align: center; }
+.how__sub { color: var(--muted, #475569); max-width: 52ch; margin: 0 auto 40px; }
+.how__steps { list-style: none; counter-reset: none; margin: 0; padding: 0; display: grid; gap: 20px; }
+@media (min-width: 800px) { .how__steps { grid-template-columns: repeat(3, 1fr); gap: 28px; } }
+.how__step { background: #fff; border: 1px solid var(--line, #dbe3ee); border-radius: 16px; padding: 28px; box-shadow: var(--shadow); }
+.how__num {
+  display: inline-grid; place-items: center; width: 40px; height: 40px; border-radius: 50%;
+  background: var(--brand, #0b5fff); color: #fff; font-weight: 800; margin-bottom: 14px;
+}
+.how__step h3 { font-size: 1.15rem; }
+.how__step p { margin: 0; color: var(--muted, #475569); }
+
+.how__step { position: relative; transform-style: preserve-3d; transition: box-shadow .25s; }
+.js .how__step.reveal { transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateY(26px); transition: opacity .6s ease, transform .18s ease-out, box-shadow .25s; transition-delay: var(--d, 0s), 0s, 0s; }
+.js .how__step.reveal.is-visible { transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); }
+.how__step:hover { box-shadow: 0 24px 50px rgba(11, 95, 255, .16); }
+.how__num { box-shadow: 0 8px 18px rgba(11, 95, 255, .35); transform: translateZ(24px); }
+@media (min-width: 800px) {
+  .how__step:not(:last-child)::after {
+    content: ""; position: absolute; top: 48px; left: calc(100% - 2px); width: 32px; height: 2px;
+    background: repeating-linear-gradient(90deg, var(--brand, #0b5fff) 0 6px, transparent 6px 12px);
+    opacity: .5; animation: flow 1.2s linear infinite;
+  }
+}
+@keyframes flow { to { background-position: 12px 0; } }
+@media (prefers-reduced-motion: reduce) { .how__step::after { animation: none; } }

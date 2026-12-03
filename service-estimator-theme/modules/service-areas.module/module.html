@@ -21,7 +21,7 @@
 
       <ul class="areas__list">
         {% for row in rows %}
-          <li class="areas__item"
+          <li class="areas__item reveal"
               data-search="{{ (row.city ~ ' ' ~ row.zip_codes)|lower }}"
               data-emergency="{{ 'true' if row.emergency_available else 'false' }}">
             <div class="areas__head">
