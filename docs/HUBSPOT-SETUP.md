@@ -16,18 +16,19 @@ Group: **Plumbing Estimate**
 Create table `service_areas`, import `data/service_areas.csv`. Column types: city (text), zip_codes (text), response_time_min (number), emergency_available (boolean), tier (select: core, extended). **Publish** the table, then pick it in the Service Areas module.
 
 ## 3. Form (Marketing > Forms)
+The page submits to this form through the HubSpot Forms API (see README), so it must contain the three properties as fields. Keep them *hidden* so the native embed would stay clean too.
 Fields: First name, Email, Phone, Street address; plus **hidden** `plumbing_service_type`, `urgency_level`, `estimated_quote_amount`. Standard marketing form (not a pop-up). Select it in the Estimator module's "HubSpot form" field.
 
 ## 4. Deal pipeline (Settings > Objects > Deals)
 Pipeline **Plumbing Dispatch**: Estimate Requested > Emergency Dispatch > Scheduled > Completed / Lost.
 
-## 5. Workflow: "Plumbing – Quote Routing" (contact-based)
-- **Trigger:** Form submission = (the estimator form). Re-enrollment on.
-- **Action 1:** Create record > Deal. Name `{{contact.plumbing_service_type}} – {{contact.firstname}}`; Pipeline Plumbing Dispatch; Amount = `estimated_quote_amount` (copy property value); associate with contact.
-- **Branch (If/then) on Contact `urgency_level`:**
-  - **Emergency** (is equal to `emergency`): set Deal stage → Emergency Dispatch; deal priority High; rotate/assign owner; create task "CALL NOW – emergency lead" due in 15 min; send internal notification; send "Dispatching now" email.
-  - **Standard / Same-day** (all others): Deal stage → Estimate Requested; task "Confirm appointment" due next business day (same-day: +2 hours); send confirmation email including the quote.
-- Turn the workflow **on** before the live test.
+## 5. Workflow: "Plumbing - Quote Routing" (contact-based) – as built
+- **Trigger:** Form submission = "Plumbing Quote Request". **Records can repeat runs: ON** (otherwise a returning customer never gets a second Deal).
+- **Branch on Contact `urgency_level`:**
+  - **Emergency** (is any of `emergency`): Create Deal "EMERGENCY - Plumbing dispatch request" in pipeline *Plumbing Dispatch*, stage **Emergency Dispatch**, Amount = contact `estimated_quote_amount` → associate to the contact → **Call task, due immediately, High priority** ("CALL NOW - emergency plumbing lead") → associate task.
+  - **Fallback (Standard / Same-day):** Create Deal "Plumbing estimate request", stage **Estimate Requested**, Amount = `estimated_quote_amount` → associate → **Call task due in 1 business day** ("Confirm appointment and quote with customer") → associate task.
+- Not built (reasonable next steps): owner assignment/rotation, internal Slack/email alerts, customer confirmation email.
+- Verified end to end on the live page: Emergency Water Heater $549.75 and Emergency Burst Pipe $724.75 → *Emergency Dispatch*; Same-day Leak Repair ×2 $536.50 → *Estimate Requested*.
 
 ## 6. Page
 Marketing > Website > Website Pages > Create > select the **Service Estimator Landing** template (coded). Add the form + HubDB table in the module fields, publish on the `*.hs-sites.com` domain.

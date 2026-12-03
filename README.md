@@ -1,4 +1,4 @@
-# Service Estimator & Dispatch Page (HubSpot CMS)
+# FlowFix Plumbing – Service Estimator & Dispatch Page (HubSpot CMS)
 
 A mobile-first landing page on a custom coded CMS theme. Visitors pick a service and urgency, see an instant quote, and submit a HubSpot form that writes custom CRM properties, creates a Deal and routes Emergency vs. Standard leads through a branching workflow.
 
@@ -11,7 +11,8 @@ service-estimator-theme/
 │   ├── partials/{header,footer}.html
 │   └── service-estimator-landing.html   Coded page template (modules placed explicitly)
 └── modules/
-    ├── hero.module/                 HubL conditionals + repeater
+    ├── hero.module/                 Calculator-first hero: live cycling quote preview, 3D scene, count-up stats
+    ├── how-it-works.module/         Process steps
     ├── service-estimator.module/    module.html/css/js + fields.json (core of the task)
     └── service-areas.module/        HubDB-backed coverage list + ZIP filter
 tests/estimator-calc.test.js         Unit tests for quote math and area filter
@@ -20,8 +21,11 @@ docs/                                HubSpot setup checklist, Loom script
 ```
 
 ## Design decisions
+- **Calculator first:** the hero's live preview, the header CTA ("Get instant quote") and the stepper all push visitors into the estimator; a sticky quote bar follows them on mobile.
+- **Forms API, not the embed:** the HubSpot embed renders in a cross-origin iframe, so the page can't write the computed quote into hidden CRM fields (this produced empty Deal amounts and wrong routing in testing). `buildSubmissionPayload()` posts `plumbing_service_type`, `urgency_level`, `estimated_quote_amount` to the same HubSpot form via `api.hsforms.com`, so submissions stay attributed to the form and still trigger the workflow.
+- **Workflow re-enrollment is ON:** a returning customer who books again must get a new Deal.
 - **Everything editable in the Page Editor:** services, prices, units, quantity limits, urgency multipliers/flat fees, trip fee, tax, copy and the form are `fields.json` fields. No hard-coded prices.
-- **HubL + JS, no lock-in:** HubL renders the cards, a no-JS price table (progressive enhancement/SEO), and a JSON config. `calcQuote()` (pure function) powers the live quote and writes `plumbing_service_type`, `urgency_level` and `estimated_quote_amount` into the form's hidden fields on change and before submit.
+- **HubL + JS, no lock-in:** HubL renders the cards, a no-JS price table (progressive enhancement/SEO), and a JSON config. `calcQuote()` (pure function) powers the live quote; `buildSubmissionPayload()` sends the result with the lead to HubSpot.
 - **Routing in the CRM, not the page:** the workflow branches on `urgency_level`, so ops can change routing without a deploy.
 - **Accessible:** fieldsets/radios, visible focus, `aria-live` quote, reduced-motion, 44px+ targets.
 - **Safe defaults:** emergency is blocked for ineligible services; quantity is clamped; empty HubDB/unset form show editor-friendly messages.
