@@ -1,0 +1,8 @@
+city,zip_codes,response_time_min,emergency_available,tier
+Austin Downtown,"78701, 78702, 78703",35,true,core
+Round Rock,"78664, 78665, 78681",45,true,core
+Cedar Park,"78613, 78630",50,true,core
+Georgetown,"78626, 78628, 78633",60,true,extended
+Pflugerville,"78660, 78691",55,true,extended
+Lakeway,"78734, 78738",70,false,extended
+Dripping Springs,"78620",90,false,extended
