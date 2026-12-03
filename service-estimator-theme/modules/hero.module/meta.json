@@ -1,0 +1,10 @@
+{
+  "label": "Hero",
+  "css_assets": [],
+  "external_js": [],
+  "global": false,
+  "help_text": "Headline, subcopy and CTAs for the top of the page.",
+  "content_types": ["LANDING_PAGE", "SITE_PAGE"],
+  "host_template_types": ["PAGE"],
+  "is_available_for_new_content": true
+}

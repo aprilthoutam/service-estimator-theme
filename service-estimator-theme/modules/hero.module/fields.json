@@ -1,0 +1,21 @@
+[
+  { "name": "eyebrow", "label": "Eyebrow", "type": "text", "default": "Licensed plumbers · 24/7" },
+  { "name": "headline", "label": "Headline", "type": "text", "default": "Get an instant plumbing quote. Get a plumber fast." },
+  { "name": "subcopy", "label": "Subcopy", "type": "text", "default": "Pick your service and urgency, see your estimate in seconds, and we dispatch the right technician." },
+  { "name": "primary_cta_label", "label": "Primary CTA label", "type": "text", "default": "Get my estimate" },
+  { "name": "show_emergency_cta", "label": "Show emergency call button", "type": "boolean", "default": true },
+  {
+    "name": "trust_points",
+    "label": "Trust points",
+    "type": "group",
+    "occurrence": { "min": 0, "max": 4, "default": 3 },
+    "children": [
+      { "name": "text", "label": "Text", "type": "text", "default": "Upfront pricing" }
+    ],
+    "default": [
+      { "text": "Upfront pricing" },
+      { "text": "Background-checked pros" },
+      { "text": "Under-60-minute emergency response" }
+    ]
+  }
+]

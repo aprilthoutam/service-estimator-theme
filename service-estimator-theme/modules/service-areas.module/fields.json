@@ -1,0 +1,7 @@
+[
+  { "name": "heading", "label": "Heading", "type": "text", "default": "Where we dispatch" },
+  { "name": "subheading", "label": "Subheading", "type": "text", "default": "Type your ZIP code to check coverage and response time." },
+  { "name": "table", "label": "HubDB table", "type": "hubdbtable" },
+  { "name": "table_name_fallback", "label": "Fallback table name", "type": "text", "default": "service_areas" },
+  { "name": "show_emergency_only_filter", "label": "Show 'emergency available' filter", "type": "boolean", "default": true }
+]

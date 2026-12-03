@@ -1,0 +1,7 @@
+.hero { background: linear-gradient(160deg, #eaf1ff 0%, #fff 70%); }
+.hero__sub { max-width: 56ch; font-size: 1.1rem; color: var(--muted, #475569); }
+.hero__cta { display: flex; flex-wrap: wrap; gap: 12px; margin: 24px 0; }
+.btn--emergency { background: var(--emergency, #d92d20); }
+.btn--emergency:hover { background: #b42318; }
+.hero__trust { display: flex; flex-wrap: wrap; gap: 8px 20px; list-style: none; padding: 0; margin: 0; font-weight: 600; }
+.hero__trust li::before { content: "✓ "; color: var(--brand, #0b5fff); }

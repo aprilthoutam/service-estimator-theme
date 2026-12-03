@@ -1,0 +1,18 @@
+<section class="hero section">
+  <div class="wrap">
+    {% if module.eyebrow %}<p class="eyebrow">{{ module.eyebrow }}</p>{% endif %}
+    <h1>{{ module.headline }}</h1>
+    <p class="hero__sub">{{ module.subcopy }}</p>
+    <p class="hero__cta">
+      <a class="btn" href="#estimator">{{ module.primary_cta_label }}</a>
+      {% if module.show_emergency_cta %}
+        <a class="btn btn--emergency" href="tel:{{ theme.brand.phone_e164 }}">Emergency? Call now</a>
+      {% endif %}
+    </p>
+    {% if module.trust_points %}
+    <ul class="hero__trust">
+      {% for p in module.trust_points %}<li>{{ p.text }}</li>{% endfor %}
+    </ul>
+    {% endif %}
+  </div>
+</section>

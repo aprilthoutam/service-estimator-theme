@@ -1,0 +1,45 @@
+{% set table_ref = module.table or module.table_name_fallback %}
+{% set rows = hubdb_table_rows(table_ref, "orderBy=city") %}
+
+<section class="areas section" id="service-areas" data-areas>
+  <div class="wrap">
+    <p class="eyebrow">Coverage</p>
+    <h2>{{ module.heading }}</h2>
+    <p>{{ module.subheading }}</p>
+
+    {% if rows|length == 0 %}
+      <p class="areas__empty">No service areas found. Check the HubDB table is published.</p>
+    {% else %}
+      <div class="areas__controls">
+        <label for="areas-zip">ZIP code or city</label>
+        <input id="areas-zip" type="search" inputmode="search" placeholder="e.g. 78701 or Austin" data-areas-search autocomplete="off">
+        {% if module.show_emergency_only_filter %}
+          <label class="areas__check"><input type="checkbox" data-areas-emergency> Emergency dispatch only</label>
+        {% endif %}
+      </div>
+      <p class="areas__status" role="status" aria-live="polite" data-areas-status>{{ rows|length }} service areas</p>
+
+      <ul class="areas__list">
+        {% for row in rows %}
+          <li class="areas__item"
+              data-search="{{ (row.city ~ ' ' ~ row.zip_codes)|lower }}"
+              data-emergency="{{ 'true' if row.emergency_available else 'false' }}">
+            <div class="areas__head">
+              <h3>{{ row.city }}</h3>
+              {% if row.tier %}<span class="areas__tier areas__tier--{{ row.tier.name }}">{{ row.tier.label or row.tier.name }}</span>{% endif %}
+            </div>
+            <p class="areas__zips">ZIPs: {{ row.zip_codes }}</p>
+            <p class="areas__eta">
+              {% if row.emergency_available %}
+                <strong class="areas__em">Emergency ✓</strong> · ~{{ row.response_time_min }} min response
+              {% else %}
+                Scheduled service · next-day booking
+              {% endif %}
+            </p>
+          </li>
+        {% endfor %}
+      </ul>
+      <p class="areas__none" data-areas-none hidden>No match. Call us — we may still be able to help.</p>
+    {% endif %}
+  </div>
+</section>

@@ -1,0 +1,10 @@
+{
+  "label": "Service Areas (HubDB)",
+  "css_assets": [],
+  "external_js": [],
+  "global": false,
+  "help_text": "Renders coverage areas from a HubDB table (columns: city, zip_codes, response_time_min, emergency_available, tier).",
+  "content_types": ["LANDING_PAGE", "SITE_PAGE"],
+  "host_template_types": ["PAGE"],
+  "is_available_for_new_content": true
+}

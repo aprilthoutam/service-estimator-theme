@@ -1,0 +1,47 @@
+.est__sub { color: var(--muted, #475569); margin-top: 0; }
+.est__grid { display: grid; gap: 24px; margin-top: 24px; }
+@media (min-width: 900px) { .est__grid { grid-template-columns: 1.6fr 1fr; align-items: start; } }
+.est__fieldset { border: 0; padding: 0; margin: 0 0 24px; }
+.est__fieldset legend { font-weight: 800; margin-bottom: 12px; }
+.est__cards { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); }
+.est__card, .est__pill { position: relative; display: block; cursor: pointer; }
+.est__card input, .est__pill input { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
+.est__card-body, .est__pill > span {
+  display: flex; flex-direction: column; gap: 4px; height: 100%;
+  background: #fff; border: 2px solid var(--line, #dbe3ee); border-radius: var(--radius, 14px); padding: 14px 16px;
+  transition: border-color .15s, box-shadow .15s;
+}
+.est__card input:checked + .est__card-body,
+.est__pill input:checked + span { border-color: var(--brand, #0b5fff); box-shadow: 0 0 0 3px rgba(11,95,255,.15); }
+.est__pill--emergency input:checked + span { border-color: var(--emergency, #d92d20); box-shadow: 0 0 0 3px rgba(217,45,32,.15); }
+.est__card input:focus-visible + .est__card-body, .est__pill input:focus-visible + span { outline: 3px solid #ffbf47; outline-offset: 2px; }
+.est__desc, .est__pill small { color: var(--muted, #475569); font-size: .88rem; }
+.est__from { font-weight: 700; margin-top: auto; }
+.est__surcharge { font-weight: 700; color: var(--emergency, #d92d20) !important; }
+.est__badge { align-self: flex-start; background: #fff4d6; color: #7a5200; font-size: .72rem; font-weight: 800; padding: 2px 8px; border-radius: 999px; }
+.est__urgency { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); }
+.est__qty input { width: 90px; min-height: 44px; font-size: 1rem; padding: 0 10px; border: 2px solid var(--line, #dbe3ee); border-radius: 10px; }
+.est__result { position: sticky; top: 80px; background: #fff; border-radius: var(--radius, 14px); padding: 22px; box-shadow: var(--shadow); border-top: 6px solid var(--brand, #0b5fff); }
+.est--emergency .est__result { border-top-color: var(--emergency, #d92d20); }
+.est__label { margin: 0; color: var(--muted, #475569); font-weight: 600; }
+.est__total { font-size: clamp(2.2rem, 8vw, 3rem); font-weight: 900; margin: 4px 0 12px; }
+.est__breakdown { margin: 0 0 12px; font-size: .92rem; }
+.est__breakdown div { display: flex; justify-content: space-between; padding: 4px 0; border-bottom: 1px dashed var(--line, #dbe3ee); }
+.est__breakdown dt, .est__breakdown dd { margin: 0; }
+.est__emergency { background: #fef3f2; color: #912018; padding: 10px 12px; border-radius: 10px; font-size: .9rem; }
+.est__error { background: #fff4d6; padding: 10px 12px; border-radius: 10px; }
+.est__cta { width: 100%; }
+.est__cta[aria-disabled="true"] { opacity: .5; cursor: not-allowed; }
+.est__disclaimer { font-size: .8rem; color: var(--muted, #475569); margin-bottom: 0; }
+.est__formwrap { margin-top: 32px; background: #fff; padding: clamp(16px, 4vw, 32px); border-radius: var(--radius, 14px); box-shadow: var(--shadow); max-width: 720px; }
+.est__formwrap .hs-form-field { margin-bottom: 14px; }
+.est__formwrap input:not([type=checkbox]):not([type=radio]), .est__formwrap textarea, .est__formwrap select {
+  width: 100% !important; min-height: 46px; padding: 8px 12px; font-size: 1rem; border: 2px solid var(--line, #dbe3ee); border-radius: 10px;
+}
+.est__formwrap input[type=submit] { width: auto !important; background: var(--brand, #0b5fff); color: #fff; border: 0; padding: 0 28px; border-radius: 999px; font-weight: 800; cursor: pointer; }
+.est--emergency .est__formwrap input[type=submit] { background: var(--emergency, #d92d20); }
+.est__table { margin-top: 24px; }
+.est__table summary { cursor: pointer; font-weight: 700; }
+.est__table table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: .92rem; display: block; overflow-x: auto; }
+.est__table th, .est__table td { border-bottom: 1px solid var(--line, #dbe3ee); padding: 8px 10px; text-align: left; white-space: nowrap; }
+.est__empty { color: #7a5200; background: #fff4d6; padding: 10px 12px; border-radius: 10px; }
