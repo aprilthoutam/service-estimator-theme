@@ -86,7 +86,7 @@
 /* animated waves */
 .hero__wave { position: absolute; left: 0; bottom: -1px; width: 200%; height: clamp(60px, 9vw, 120px); z-index: 0; }
 .wave--back { fill: rgba(255,255,255,.35); animation: waveMove 14s linear infinite; }
-.wave--front { fill: var(--surface, #f4f7fb); animation: waveMove 9s linear infinite reverse; }
+.wave--front { fill: #fff; animation: waveMove 9s linear infinite reverse; }
 .hero__wave { animation: none; }
 .wave { transform-box: fill-box; }
 @keyframes waveMove { to { transform: translateX(-50%); } }

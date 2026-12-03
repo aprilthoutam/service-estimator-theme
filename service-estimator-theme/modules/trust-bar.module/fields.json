@@ -1,0 +1,72 @@
+[
+  {
+    "name": "items",
+    "label": "Badges",
+    "type": "group",
+    "occurrence": {
+      "min": 1,
+      "max": 4,
+      "default": 3
+    },
+    "children": [
+      {
+        "name": "icon",
+        "label": "Icon",
+        "type": "choice",
+        "choices": [
+          [
+            "shield",
+            "Shield"
+          ],
+          [
+            "star",
+            "Star"
+          ],
+          [
+            "clock",
+            "Clock"
+          ]
+        ],
+        "default": "shield"
+      },
+      {
+        "name": "title",
+        "label": "Title",
+        "type": "text",
+        "default": "Licensed & Insured"
+      },
+      {
+        "name": "text",
+        "label": "Subtext",
+        "type": "text",
+        "default": ""
+      },
+      {
+        "name": "stars",
+        "label": "Show 5 stars",
+        "type": "boolean",
+        "default": false
+      }
+    ],
+    "default": [
+      {
+        "icon": "shield",
+        "title": "Licensed & Insured",
+        "text": "",
+        "stars": false
+      },
+      {
+        "icon": "star",
+        "title": "5-Star Rated",
+        "text": "by Customers",
+        "stars": true
+      },
+      {
+        "icon": "clock",
+        "title": "Same-Day Service",
+        "text": "Available",
+        "stars": false
+      }
+    ]
+  }
+]

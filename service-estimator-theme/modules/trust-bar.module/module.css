@@ -1,0 +1,15 @@
+.trust { background: linear-gradient(180deg, #f1f6ff, #e9f1ff); border-top: 1px solid #d9e5f8; border-bottom: 1px solid #d9e5f8; padding: clamp(18px, 3vw, 28px) 0; }
+.trust__list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); align-items: center; }
+.trust__item { display: flex; align-items: center; justify-content: center; gap: 14px; padding: 6px 12px; text-align: left; }
+.trust__item + .trust__item { border-left: 1.5px solid #c7d8f5; }
+.trust__icon { color: var(--brand, #0b5fff); display: grid; place-items: center; flex: none; }
+.trust__txt { display: flex; flex-direction: column; line-height: 1.25; font-size: .9rem; color: var(--ink, #0f172a); }
+.trust__txt strong { font-size: 1rem; }
+.trust__stars { color: #f5a623; letter-spacing: 2px; font-size: .95rem; }
+@media (max-width: 720px) {
+  .trust__item { flex-direction: column; gap: 6px; text-align: center; padding: 4px 6px; }
+  .trust__icon svg { width: 28px; height: 28px; }
+  .trust__txt { font-size: .76rem; align-items: center; }
+  .trust__txt strong { font-size: .84rem; }
+  .trust__stars { font-size: .8rem; letter-spacing: 1px; }
+}

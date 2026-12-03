@@ -1,15 +1,9 @@
 [
   {
     "name": "heading",
-    "label": "Heading",
+    "label": "Section heading (screen-reader)",
     "type": "text",
     "default": "Instant Service Estimator"
-  },
-  {
-    "name": "subheading",
-    "label": "Subheading",
-    "type": "text",
-    "default": "Choose a service and how soon you need us. No obligation."
   },
   {
     "name": "services",
@@ -194,6 +188,26 @@
         "default": "standard"
       },
       {
+        "name": "icon",
+        "label": "Icon",
+        "type": "choice",
+        "choices": [
+          [
+            "calendar",
+            "Calendar"
+          ],
+          [
+            "clock",
+            "Clock"
+          ],
+          [
+            "siren",
+            "Siren"
+          ]
+        ],
+        "default": "calendar"
+      },
+      {
         "name": "description",
         "label": "Description",
         "type": "text",
@@ -225,11 +239,12 @@
     "default": [
       {
         "slug": "standard",
-        "description": "Next available appointment (1–3 days)",
+        "description": "Next available (usually 1–3 days)",
         "multiplier": 1,
         "flat_fee": 0,
         "is_emergency": false,
-        "title": "Standard"
+        "title": "Standard",
+        "icon": "calendar"
       },
       {
         "slug": "same_day",
@@ -237,7 +252,8 @@
         "multiplier": 1.25,
         "flat_fee": 25,
         "is_emergency": false,
-        "title": "Same-day"
+        "title": "Same-day",
+        "icon": "clock"
       },
       {
         "slug": "emergency",
@@ -245,7 +261,8 @@
         "multiplier": 1.75,
         "flat_fee": 75,
         "is_emergency": true,
-        "title": "Emergency"
+        "title": "Emergency",
+        "icon": "siren"
       }
     ]
   },
@@ -309,5 +326,120 @@
       "response_type": "inline",
       "message": "Thanks! A dispatcher will contact you shortly."
     }
+  },
+  {
+    "name": "copy",
+    "label": "Journey step copy",
+    "type": "group",
+    "children": [
+      {
+        "name": "s1_title",
+        "label": "Step 1 title",
+        "type": "text",
+        "default": "Select Service"
+      },
+      {
+        "name": "s1_desc",
+        "label": "Step 1 text",
+        "type": "text",
+        "default": "Choose the service that you need."
+      },
+      {
+        "name": "s2_title",
+        "label": "Step 2 title",
+        "type": "text",
+        "default": "Choose Urgency"
+      },
+      {
+        "name": "s2_desc",
+        "label": "Step 2 text",
+        "type": "text",
+        "default": "Tell us when you need the service."
+      },
+      {
+        "name": "s3_title",
+        "label": "Step 3 title",
+        "type": "text",
+        "default": "Review Quote"
+      },
+      {
+        "name": "s3_desc",
+        "label": "Step 3 text",
+        "type": "text",
+        "default": "Confirm your estimate before booking."
+      },
+      {
+        "name": "s4_title",
+        "label": "Step 4 title",
+        "type": "text",
+        "default": "Book Your Service"
+      },
+      {
+        "name": "s4_desc",
+        "label": "Step 4 text",
+        "type": "text",
+        "default": "Fill in your details and we'll dispatch a plumber."
+      }
+    ]
+  },
+  {
+    "name": "aside",
+    "label": "'Need something else?' card",
+    "type": "group",
+    "children": [
+      {
+        "name": "title",
+        "label": "Title",
+        "type": "text",
+        "default": "Need something else?"
+      },
+      {
+        "name": "text",
+        "label": "Text",
+        "type": "text",
+        "default": "Our team can help with all plumbing needs."
+      },
+      {
+        "name": "cta",
+        "label": "Button label",
+        "type": "text",
+        "default": "Contact Us"
+      },
+      {
+        "name": "href",
+        "label": "Button link",
+        "type": "text",
+        "default": "#contact"
+      }
+    ]
+  },
+  {
+    "name": "assurances",
+    "label": "Quote assurances",
+    "type": "group",
+    "occurrence": {
+      "min": 0,
+      "max": 5,
+      "default": 3
+    },
+    "children": [
+      {
+        "name": "text",
+        "label": "Text",
+        "type": "text",
+        "default": "Fixed Price – No Hidden Fees"
+      }
+    ],
+    "default": [
+      {
+        "text": "Fixed Price – No Hidden Fees"
+      },
+      {
+        "text": "Qualified & Experienced Technicians"
+      },
+      {
+        "text": "100% Satisfaction Guarantee"
+      }
+    ]
   }
 ]

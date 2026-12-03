@@ -105,9 +105,14 @@ test('submission payload omits hutk when no tracking cookie exists', () => {
   assert.equal('hutk' in p.context, false);
 });
 
-test('lead validation requires first name and a plausible email', () => {
-  assert.deepEqual(Object.keys(validateLead({ firstname: '', email: 'nope' })).sort(), ['email', 'firstname']);
-  assert.deepEqual(validateLead({ firstname: 'A', email: 'a@b.co' }), {});
+test('lead validation requires first name, last name, a plausible email and a phone number', () => {
+  assert.deepEqual(Object.keys(validateLead({ firstname: '', lastname: '', email: 'nope', phone: '' })).sort(), ['email', 'firstname', 'lastname', 'phone']);
+  assert.deepEqual(validateLead({ firstname: 'A', lastname: 'B', email: 'a@b.co', phone: '512 555 0142' }), {});
+});
+
+test('phone validation counts digits, not formatting characters', () => {
+  assert.ok(validateLead({ firstname: 'A', lastname: 'B', email: 'a@b.co', phone: '(12) 3-4' }).phone);
+  assert.equal(validateLead({ firstname: 'A', lastname: 'B', email: 'a@b.co', phone: '+1 (512) 555-0142' }).phone, undefined);
 });
 
 test('stat parsing handles prefixes, suffixes, grouping and decimals', () => {

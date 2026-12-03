@@ -1,22 +1,26 @@
-<footer class="site-footer">
+<footer class="site-footer" id="contact">
   <div class="wrap">
-    <div class="footer__grid">
-      <div>
-        <h2 class="footer__title">{{ brand.name }}</h2>
-        <p>Licensed, bonded and insured plumbers. Upfront pricing and 24/7 emergency dispatch across Greater Austin.</p>
-      </div>
-      <div>
-        <h2 class="footer__title">Contact</h2>
-        <p><a href="tel:{{ brand.tel }}">{{ brand.phone }}</a></p>
-        <p>Open 24 hours, 7 days a week</p>
-      </div>
-      <div>
-        <h2 class="footer__title">Explore</h2>
-        <p><a href="#estimator">Instant estimate</a></p>
-        <p><a href="#how-it-works">How it works</a></p>
-        <p><a href="#service-areas">Service areas</a></p>
-      </div>
+    <div class="footer__top">
+      <a class="brand" href="/" aria-label="{{ brand.name }} home">
+        <span class="brand__mark" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.700s7 7.100 7 12a7 7 0 0 1-14 0c0-4.900 7-12 7-12z"/></svg></span>
+        <span class="brand-text"><span class="brand-name">{{ brand.name }}</span><span class="brand-tag">Fast. Reliable. Professional.</span></span>
+      </a>
+      <nav class="footer__nav" aria-label="Footer">
+        <a href="#estimator">Services</a><a href="#how-it-works">About</a><a href="#service-areas">Service areas</a><a href="tel:{{ brand.tel }}">Contact</a>
+      </nav>
+      <ul class="footer__social" aria-label="Social media">
+        <li><a href="#" aria-label="Facebook"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M14 8h3V4h-3a4 4 0 0 0-4 4v3H7v4h3v7h4v-7h3l1-4h-4V8z"/></svg></a></li>
+        <li><a href="#" aria-label="Instagram"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.100" aria-hidden="true"><rect x="3.500" y="3.500" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.200" cy="6.800" r="1" fill="currentColor" stroke="none"/></svg></a></li>
+        <li><a href="#" aria-label="YouTube"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M21.600 7.200a2.500 2.500 0 0 0-1.800-1.800C18.200 5 12 5 12 5s-6.200 0-7.800.4A2.500 2.500 0 0 0 2.400 7.200C2 8.800 2 12 2 12s0 3.200.4 4.800a2.500 2.500 0 0 0 1.800 1.800C5.800 19 12 19 12 19s6.200 0 7.800-.4a2.500 2.500 0 0 0 1.800-1.800c.4-1.600.4-4.800.4-4.800s0-3.200-.4-4.800zM10 15V9l5.200 3z"/></svg></a></li>
+        <li><a href="#" aria-label="LinkedIn"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M5 9h3.200v10H5zM6.600 4.200a1.900 1.900 0 1 1 0 3.800 1.900 1.900 0 0 1 0-3.800zM10.200 9h3v1.400c.6-1 1.800-1.700 3.300-1.700 3.100 0 3.700 2 3.700 4.700V19H17v-5c0-1.200 0-2.700-1.700-2.700S13.400 12.700 13.400 14v5h-3.200z"/></svg></a></li>
+      </ul>
     </div>
-    <p class="footer__legal">&copy; {{ local_dt|format_datetime('yyyy') }} {{ brand.name }}. Quotes are estimates; a licensed technician confirms the final price on site before work begins.</p>
+    <p class="footer__legal"><span>&copy; {{ local_dt|format_datetime('yyyy') }} {{ brand.name }}. All rights reserved.</span></p>
+    <p class="footer__note">Quotes are estimates; a licensed technician confirms the final price on site before work begins.</p>
   </div>
+  <svg class="footer__water" viewBox="0 0 1440 120" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M0 70 C 180 20 360 110 540 64 S 900 20 1080 70 S 1320 110 1440 60 V120 H0z" fill="#cfe1ff" opacity=".7"/>
+    <path d="M0 92 C 200 55 400 120 620 88 S 1000 52 1200 92 S 1380 110 1440 84 V120 H0z" fill="#8fb8ff" opacity=".7"/>
+    <path d="M0 106 C 240 84 460 124 700 104 S 1100 84 1300 106 S 1400 116 1440 104 V120 H0z" fill="#0b5fff" opacity=".85"/>
+  </svg>
 </footer>

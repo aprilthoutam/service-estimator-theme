@@ -1,0 +1,22 @@
+<section class="trust" aria-label="Why customers trust us">
+  <div class="wrap">
+    <ul class="trust__list">
+      {% for it in module.items %}
+        <li class="trust__item reveal" style="--d:{{ loop.index0 * 0.08 }}s">
+          <span class="trust__icon" aria-hidden="true">
+            <svg viewBox="0 0 32 32" width="34" height="34" fill="none" stroke="currentColor" stroke-width="2.100" stroke-linecap="round" stroke-linejoin="round">
+              {% if it.icon == "star" %}<path d="M16 3.500l3.900 8 8.800 1.200-6.400 6.200 1.600 8.700L16 23.300l-7.900 4.300 1.600-8.700-6.400-6.200 8.800-1.200z" fill="currentColor" stroke="none"/>
+              {% elif it.icon == "clock" %}<circle cx="16" cy="16" r="12"/><path d="M16 9v7l5 3"/>
+              {% else %}<path d="M16 3l11 4v8c0 7-4.600 11.500-11 14C9.600 26.500 5 22 5 15V7z" fill="currentColor" stroke="none"/><path d="M11 16l3.500 3.500L21 12.500" stroke="#fff" stroke-width="2.600"/>{% endif %}
+            </svg>
+          </span>
+          <span class="trust__txt">
+            <strong>{{ it.title }}</strong>
+            {% if it.text %}<span>{{ it.text }}</span>{% endif %}
+            {% if it.stars %}<span class="trust__stars" aria-label="5 out of 5 stars">★★★★★</span>{% endif %}
+          </span>
+        </li>
+      {% endfor %}
+    </ul>
+  </div>
+</section>
