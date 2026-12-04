@@ -10,6 +10,7 @@ Group: **Plumbing Estimate**
 | Contact | Plumbing Service Type | `plumbing_service_type` | Dropdown select | drain_cleaning, leak_repair, water_heater, fixture_repair, burst_pipe |
 | Contact | Urgency Level | `urgency_level` | Dropdown select | standard, same_day, emergency |
 | Contact | Estimated Quote Amount | `estimated_quote_amount` | Number | – |
+| Contact | Service Area | `service_area` | Single-line text | – (hidden form field; filled from the HubDB area the customer picks) |
 | Deal | Estimated Quote Amount | `estimated_quote_amount` | Number | – (optional; Deal Amount is also set) |
 
 ## 2. HubDB (Marketing > Files and Templates > HubDB)
@@ -17,7 +18,7 @@ Create table `service_areas`, import `data/service_areas.csv`. Column types: cit
 
 ## 3. Form (Marketing > Forms)
 The page submits to this form through the HubSpot Forms API (see README), so it must contain the three properties as fields. Keep them *hidden* so the native embed would stay clean too.
-Fields: First name, Email, Phone, Street address; plus **hidden** `plumbing_service_type`, `urgency_level`, `estimated_quote_amount`. Standard marketing form (not a pop-up). Select it in the Estimator module's "HubSpot form" field.
+Fields: First name, Last name, Email, Phone, Street address; plus **hidden** `plumbing_service_type`, `urgency_level`, `estimated_quote_amount`, `service_area`. Standard marketing form (not a pop-up). Select it in the Estimator module's "HubSpot form" field.
 
 ## 4. Deal pipeline (Settings > Objects > Deals)
 Pipeline **Plumbing Dispatch**: Estimate Requested > Emergency Dispatch > Scheduled > Completed / Lost.

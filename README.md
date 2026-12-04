@@ -26,6 +26,7 @@ docs/                                HubSpot setup checklist
 
 ## Design decisions
 - **Customer journey layout:** numbered rail (1 Select Service, 2 Choose Urgency, 3 Review Quote, 4 Book Your Service) on desktop; on phones each step collapses to a compact header with swipe-free 2-column tiles, a slim 'Need something else?' banner and a sticky quote bar.
+- **Service area + emergency availability (HubDB):** the estimator reads the same `service_areas` HubDB table as the coverage section. Customers pick an area or type a ZIP; Emergency is disabled (and auto-reset) where the row has `emergency_available = false`, with the area's typical response time shown where it is. The gateway Worker re-checks the rule server-side and records the area on the contact (`service_area`). Edit the table in HubDB; no deploy needed.
 - **Calculator first:** the hero's live preview, the header CTA ("Get instant quote") and the stepper all push visitors into the estimator; a sticky quote bar follows them on mobile.
 - **Forms API, not the embed:** the HubSpot embed renders in a cross-origin iframe, so the page can't write the computed quote into hidden CRM fields (this produced empty Deal amounts and wrong routing in testing). `buildSubmissionPayload()` posts `plumbing_service_type`, `urgency_level`, `estimated_quote_amount` to the same HubSpot form via `api.hsforms.com`, so submissions stay attributed to the form and still trigger the workflow.
 - **Workflow re-enrollment is ON:** a returning customer who books again must get a new Deal.
