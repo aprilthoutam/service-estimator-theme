@@ -5,6 +5,7 @@ compatibility_date = "2025-01-01"
 [vars]
 HUBSPOT_PORTAL_ID = "248240871"
 HUBSPOT_FORM_ID = "de9156e4-f0e8-4743-b980-9353e56f53a7"
+PRICING_URL = "https://248240871.hs-sites-na2.com/get-a-quote"
 ALLOWED_ORIGINS = "https://248240871.hs-sites-na2.com"
 
 # TURNSTILE_SECRET is a secret: set it with `npx wrangler secret put TURNSTILE_SECRET`, never in this file.

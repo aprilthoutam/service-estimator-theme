@@ -36,7 +36,7 @@ docs/                                HubSpot setup checklist
 - **Safe defaults:** emergency is blocked for ineligible services; quantity is clamped; empty HubDB/unset form show editor-friendly messages.
 
 ## Spam protection (Cloudflare Turnstile)
-Bots are stopped by a small gateway (`worker/`, a Cloudflare Worker): the page sends the lead plus a Turnstile token to the Worker, which verifies the token with Cloudflare and only then forwards an allow-listed payload to the HubSpot Forms API. It also restricts calls to the page's origin. The gateway is optional: with the module field **Lead gateway URL** empty the page submits directly to HubSpot, as before.
+Bots are stopped by a small gateway (`worker/`, a Cloudflare Worker): the page sends the lead plus a Turnstile token to the Worker, which verifies the token with Cloudflare and only then forwards an allow-listed payload to the HubSpot Forms API. It also restricts calls to the page's origin and **recomputes the price server-side**: the Worker reads the page's published price list (the same JSON the browser uses, so editor changes apply), prices the selected service and urgency, and overwrites the quote fields before anything reaches HubSpot, so a tampered amount is discarded. The gateway is optional: with the module field **Lead gateway URL** empty the page submits directly to HubSpot, as before.
 
 Deploy once (the secret is entered at a prompt, never stored in the repo):
 ```bash
@@ -45,7 +45,7 @@ npx wrangler login
 npx wrangler secret put TURNSTILE_SECRET
 npx wrangler deploy
 ```
-Then paste the printed `https://flowfix-lead.<account>.workers.dev` URL into the Service Estimator module's **Lead gateway URL** field in the page editor (the site key is public and prefilled) and republish. Tests: `tests/lead-gateway.test.js`.
+Current deployment: `https://flowfix-lead.jaganthoutam.workers.dev`. To redeploy elsewhere, set `PRICING_URL` and `ALLOWED_ORIGINS` in `worker/wrangler.toml`, then paste the printed `https://flowfix-lead.<account>.workers.dev` URL into the Service Estimator module's **Lead gateway URL** field in the page editor (the site key is public and prefilled) and republish. Tests: `tests/lead-gateway.test.js`.
 
 ## Run / deploy
 ```bash

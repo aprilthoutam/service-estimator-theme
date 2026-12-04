@@ -4,12 +4,49 @@
  *
  * Env: TURNSTILE_SECRET (secret), HUBSPOT_PORTAL_ID, HUBSPOT_FORM_ID, ALLOWED_ORIGINS (comma list).
  */
+import estimator from '../../service-estimator-theme/modules/service-estimator.module/module.js';
+
+const { calcQuote } = estimator;
 export const SITEVERIFY_URL = 'https://challenges.cloudflare.com/turnstile/v0/siteverify';
 export const ALLOWED_FIELDS = [
   'firstname', 'lastname', 'email', 'phone', 'address',
   'plumbing_service_type', 'urgency_level', 'estimated_quote_amount'
 ];
 const MAX_BODY_BYTES = 20000;
+const PRICING_TTL_MS = 60000;
+let pricingCache = { url: '', at: 0, cfg: null };
+
+export function resetPricingCache() { pricingCache = { url: '', at: 0, cfg: null }; }
+
+/**
+ * The page's published price list is the single source of truth (editors change prices in the
+ * page editor), so the Worker reads the same JSON config the browser uses and prices from it.
+ */
+export async function getPricing(env, fetchImpl, now = Date.now()) {
+  const url = env.PRICING_URL;
+  if (pricingCache.cfg && pricingCache.url === url && now - pricingCache.at < PRICING_TTL_MS) return pricingCache.cfg;
+  const res = await fetchImpl(url, { headers: { Accept: 'text/html' } });
+  if (!res.ok) throw new Error('pricing unavailable');
+  const html = await res.text();
+  const m = html.match(/<script[^>]*data-estimator-config[^>]*>([\s\S]*?)<\/script>/);
+  if (!m) throw new Error('pricing config missing');
+  const cfg = JSON.parse(m[1]);
+  if (!Array.isArray(cfg.services) || !Array.isArray(cfg.urgency)) throw new Error('pricing config invalid');
+  pricingCache = { url, at: now, cfg };
+  return cfg;
+}
+
+/** Replace the client-supplied quote fields with values computed from the price list. */
+export function applyServerQuote(payload, quote) {
+  const forced = {
+    plumbing_service_type: quote.service,
+    urgency_level: quote.urgency,
+    estimated_quote_amount: String(quote.total)
+  };
+  const fields = payload.fields.filter((f) => !(f.name in forced));
+  Object.keys(forced).forEach((name) => fields.push({ name, value: forced[name] }));
+  return { fields, context: payload.context };
+}
 
 function allowedOrigins(env) {
   return String(env.ALLOWED_ORIGINS || '').split(',').map((s) => s.trim()).filter(Boolean);
@@ -65,8 +102,11 @@ export async function handleRequest(request, env, fetchImpl = fetch) {
   if (typeof token !== 'string' || !token) {
     return json(400, { message: 'Please complete the security check.' }, cors);
   }
-  const payload = sanitizePayload(body.payload);
-  if (!payload) return json(400, { message: 'Invalid request.' }, cors);
+  const clean = sanitizePayload(body.payload);
+  const sel = body.selection || {};
+  if (!clean || typeof sel.service !== 'string' || typeof sel.urgency !== 'string') {
+    return json(400, { message: 'Invalid request.' }, cors);
+  }
 
   const form = new URLSearchParams({ secret: env.TURNSTILE_SECRET || '', response: token });
   const ip = request.headers.get('CF-Connecting-IP');
@@ -81,6 +121,16 @@ export async function handleRequest(request, env, fetchImpl = fetch) {
   }
   if (!verdict || verdict.success !== true) {
     return json(403, { message: 'Security check failed. Please try again.' }, cors);
+  }
+
+  let payload;
+  try {
+    const cfg = await getPricing(env, fetchImpl);
+    const quote = calcQuote(cfg, { service: sel.service, urgency: sel.urgency, qty: sel.qty });
+    if (quote.error) return json(400, { message: 'That service and urgency combination is not available.' }, cors);
+    payload = applyServerQuote(clean, quote);
+  } catch (e) {
+    return json(502, { message: 'We could not confirm pricing right now. Please try again or call us.' }, cors);
   }
 
   const url = 'https://api.hsforms.com/submissions/v3/integration/submit/' +

@@ -99,9 +99,9 @@
    * Where and how to send a lead. With a gateway endpoint (Turnstile-verified Worker) the token
    * travels with the payload; without one we fall back to submitting straight to HubSpot.
    */
-  function buildSubmitRequest(opts, payload, token) {
+  function buildSubmitRequest(opts, payload, token, selection) {
     if (opts.endpoint) {
-      return { url: opts.endpoint, body: { token: token || '', payload: payload }, viaGateway: true };
+      return { url: opts.endpoint, body: { token: token || '', payload: payload, selection: selection || {} }, viaGateway: true };
     }
     return {
       url: 'https://api.hsforms.com/submissions/v3/integration/submit/' +
@@ -333,7 +333,7 @@
         endpoint: siteKey ? endpoint : '',
         portalId: form.getAttribute('data-portal-id'),
         formId: form.getAttribute('data-form-id')
-      }, payload, token);
+      }, payload, token, { service: quote.service, urgency: quote.urgency, qty: quote.qty });
 
       form.classList.add('is-busy');
       submit.disabled = true;

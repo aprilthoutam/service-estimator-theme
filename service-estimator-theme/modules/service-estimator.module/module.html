@@ -133,7 +133,7 @@
           <div class="book" id="quote-form-{{ name }}" data-formwrap>
             {% if module.form.form_id %}
               <p class="est__summary" data-summary aria-live="polite"></p>
-              <form class="est__lead" data-lead-form novalidate data-portal-id="{{ portal_id }}" data-form-id="{{ module.form.form_id }}"{% if module.lead_endpoint and module.turnstile_site_key %} data-endpoint="{{ module.lead_endpoint }}" data-sitekey="{{ module.turnstile_site_key }}"{% endif %}>
+              <form class="est__lead" data-lead-form novalidate method="post" onsubmit="return false;" data-portal-id="{{ portal_id }}" data-form-id="{{ module.form.form_id }}"{% if module.lead_endpoint and module.turnstile_site_key %} data-endpoint="{{ module.lead_endpoint }}" data-sitekey="{{ module.turnstile_site_key }}"{% endif %}>
                 <div class="est__row est__row--3">
                   <div class="est__field"><label for="lf-first-{{ name }}">First Name <b>*</b></label>
                     <input id="lf-first-{{ name }}" name="firstname" type="text" autocomplete="given-name" placeholder="John" required></div>
