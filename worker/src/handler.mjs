@@ -6,11 +6,11 @@
  */
 import estimator from '../../service-estimator-theme/modules/service-estimator.module/module.js';
 
-const { calcQuote } = estimator;
+const { calcQuote, areaAvailability } = estimator;
 export const SITEVERIFY_URL = 'https://challenges.cloudflare.com/turnstile/v0/siteverify';
 export const ALLOWED_FIELDS = [
   'firstname', 'lastname', 'email', 'phone', 'address',
-  'plumbing_service_type', 'urgency_level', 'estimated_quote_amount'
+  'plumbing_service_type', 'urgency_level', 'estimated_quote_amount', 'service_area'
 ];
 const MAX_BODY_BYTES = 20000;
 const PRICING_TTL_MS = 60000;
@@ -37,12 +37,13 @@ export async function getPricing(env, fetchImpl, now = Date.now()) {
 }
 
 /** Replace the client-supplied quote fields with values computed from the price list. */
-export function applyServerQuote(payload, quote) {
+export function applyServerQuote(payload, quote, area) {
   const forced = {
     plumbing_service_type: quote.service,
     urgency_level: quote.urgency,
     estimated_quote_amount: String(quote.total)
   };
+  if (area) forced.service_area = area.city;
   const fields = payload.fields.filter((f) => !(f.name in forced));
   Object.keys(forced).forEach((name) => fields.push({ name, value: forced[name] }));
   return { fields, context: payload.context };
@@ -128,7 +129,15 @@ export async function handleRequest(request, env, fetchImpl = fetch) {
     const cfg = await getPricing(env, fetchImpl);
     const quote = calcQuote(cfg, { service: sel.service, urgency: sel.urgency, qty: sel.qty });
     if (quote.error) return json(400, { message: 'That service and urgency combination is not available.' }, cors);
-    payload = applyServerQuote(clean, quote);
+    const avail = areaAvailability(cfg, sel.area, sel.urgency);
+    if (!avail.ok) {
+      return json(400, {
+        message: avail.reason === 'area_required'
+          ? 'Please choose your service area.'
+          : 'Emergency dispatch isn\'t available in ' + avail.area.city + '. Please choose Same-day or Standard.'
+      }, cors);
+    }
+    payload = applyServerQuote(clean, quote, avail.area);
   } catch (e) {
     return json(502, { message: 'We could not confirm pricing right now. Please try again or call us.' }, cors);
   }

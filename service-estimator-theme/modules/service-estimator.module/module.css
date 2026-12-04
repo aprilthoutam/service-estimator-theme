@@ -230,3 +230,15 @@
 
 /* Turnstile widget */
 .est__captcha { margin: 4px 0 12px; min-height: 0; }
+
+/* Service area picker (HubDB) */
+.est__area { display: grid; grid-template-columns: 1.4fr 1fr; gap: 14px; margin: 0 0 18px; align-items: end; }
+.est__area .est__field label { display: block; font-weight: 700; font-size: .88rem; margin-bottom: 6px; }
+.est__area .est__field label b { color: #e5392b; }
+.est__area select, .est__area input { width: 100%; min-height: 50px; padding: 0 14px; font: inherit; font-size: .98rem; color: var(--ink, #0f172a); background: #fff; border: 1.5px solid var(--line-b); border-radius: 12px; transition: border-color .15s, box-shadow .15s; }
+.est__area select:focus, .est__area input:focus { outline: none; border-color: var(--blue); box-shadow: 0 0 0 4px rgba(11, 95, 255, .14); }
+.est__area-note { grid-column: 1 / -1; margin: 0; font-size: .86rem; font-weight: 600; color: var(--muted, #475569); }
+.est__area-note.is-warn { color: #b42318; }
+.est__pill.is-disabled { cursor: not-allowed; }
+.est__pill.is-disabled .est__pill-body { opacity: .45; filter: grayscale(.6); }
+@media (max-width: 560px) { .est__area { grid-template-columns: 1fr; } }

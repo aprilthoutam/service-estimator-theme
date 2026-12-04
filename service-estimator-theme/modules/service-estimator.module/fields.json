@@ -267,6 +267,23 @@
     ]
   },
   {
+    "name": "areas_table",
+    "label": "Service areas HubDB table (leave empty to use the fallback name)",
+    "type": "hubdbtable"
+  },
+  {
+    "name": "areas_table_fallback",
+    "label": "Fallback HubDB table name",
+    "type": "text",
+    "default": "service_areas"
+  },
+  {
+    "name": "area_label",
+    "label": "Service area question",
+    "type": "text",
+    "default": "Where is the job?"
+  },
+  {
     "name": "trip_fee",
     "label": "Trip / diagnostic fee",
     "type": "number",

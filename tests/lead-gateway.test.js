@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { buildSubmitRequest } = require('../service-estimator-theme/modules/service-estimator.module/module.js');
+const { buildSubmitRequest, buildSubmissionPayload, areaAvailability, findAreaByZip } = require('../service-estimator-theme/modules/service-estimator.module/module.js');
 
 const ORIGIN = 'https://248240871.hs-sites-na2.com';
 const env = { TURNSTILE_SECRET: 's3cret', HUBSPOT_PORTAL_ID: '111', HUBSPOT_FORM_ID: 'abc-123', ALLOWED_ORIGINS: ORIGIN, PRICING_URL: 'https://page.test/get-a-quote' };
@@ -124,4 +124,70 @@ test('gateway rejects unavailable combinations and fails closed when pricing is 
   const down = await handleRequest(req('POST', { token: 't', payload, selection: SEL }), env, f2);
   assert.equal(down.status, 502);
   assert.equal(f2.calls.some((c) => c.url.includes('hsforms')), false);
+});
+
+const AREAS = [
+  { slug: 'austin', city: 'Austin', zips: ['78701'], eta: 35, emergency: true },
+  { slug: 'lakeway', city: 'Lakeway', zips: ['78734'], eta: 70, emergency: false }
+];
+const AREA_HTML = '<html><script type="application/json" data-estimator-config>' + JSON.stringify({ ...CFG, areas: AREAS }) + '</script></html>';
+function areaFetch() {
+  const f = fakeFetch(true);
+  const inner = f;
+  const wrapped = async (url, opts) => (String(url) === env.PRICING_URL
+    ? (inner.calls.push({ url: String(url), opts }), new Response(AREA_HTML))
+    : inner(url, opts));
+  wrapped.calls = inner.calls;
+  return wrapped;
+}
+
+test('gateway blocks emergency in an area without emergency service and forwards no lead', async () => {
+  const { handleRequest, resetPricingCache } = await import('../worker/src/handler.mjs');
+  resetPricingCache();
+  const f = areaFetch();
+  const res = await handleRequest(req('POST', { token: 't', payload, selection: { service: 'drain_cleaning', urgency: 'emergency', area: 'lakeway' } }), env, f);
+  assert.equal(res.status, 400);
+  assert.match((await res.json()).message, /Lakeway/);
+  assert.equal(f.calls.some((c) => c.url.includes('hsforms')), false);
+});
+
+test('gateway requires an area when the price list has areas, and records the city when valid', async () => {
+  const { handleRequest, resetPricingCache } = await import('../worker/src/handler.mjs');
+  resetPricingCache();
+  const f1 = areaFetch();
+  const none = await handleRequest(req('POST', { token: 't', payload, selection: { service: 'drain_cleaning', urgency: 'standard' } }), env, f1);
+  assert.equal(none.status, 400);
+
+  resetPricingCache();
+  const f2 = areaFetch();
+  const ok = await handleRequest(req('POST', { token: 't', payload, selection: { service: 'drain_cleaning', urgency: 'emergency', area: 'austin' } }), env, f2);
+  assert.equal(ok.status, 200);
+  const sent = JSON.parse(f2.calls.find((c) => c.url.includes('hsforms')).opts.body);
+  assert.deepEqual(sent.fields.filter((x) => x.name === 'service_area').map((x) => x.value), ['Austin']);
+});
+
+test('areaAvailability: emergency needs an emergency-enabled area; no areas means no check', () => {
+  const cfg = { urgency: [{ slug: 'standard', is_emergency: false }, { slug: 'emergency', is_emergency: true }], areas: AREAS };
+  assert.equal(areaAvailability(cfg, 'austin', 'emergency').ok, true);
+  const blocked = areaAvailability(cfg, 'lakeway', 'emergency');
+  assert.equal(blocked.ok, false);
+  assert.equal(blocked.reason, 'emergency_unavailable_in_area');
+  assert.equal(areaAvailability(cfg, 'lakeway', 'standard').ok, true);
+  assert.equal(areaAvailability(cfg, '', 'standard').reason, 'area_required');
+  assert.equal(areaAvailability({ urgency: cfg.urgency, areas: [] }, '', 'emergency').ok, true);
+});
+
+test('findAreaByZip matches full ZIPs only and tolerates formatting', () => {
+  assert.equal(findAreaByZip(AREAS, '78701').slug, 'austin');
+  assert.equal(findAreaByZip(AREAS, ' 78734-1234 ').slug, 'lakeway');
+  assert.equal(findAreaByZip(AREAS, '787'), null);
+  assert.equal(findAreaByZip(AREAS, '99999'), null);
+});
+
+test('buildSubmissionPayload includes service_area only when an area is chosen', () => {
+  const q = { service: 'drain_cleaning', urgency: 'standard', total: 168 };
+  const withArea = buildSubmissionPayload({ email: 'a@b.co' }, q, { pageUri: 'u', pageName: 'p', area: 'Austin' });
+  assert.deepEqual(withArea.fields.filter((f) => f.name === 'service_area'), [{ name: 'service_area', value: 'Austin' }]);
+  const without = buildSubmissionPayload({ email: 'a@b.co' }, q, { pageUri: 'u', pageName: 'p' });
+  assert.equal(without.fields.some((f) => f.name === 'service_area'), false);
 });

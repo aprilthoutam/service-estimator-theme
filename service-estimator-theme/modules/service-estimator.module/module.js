@@ -56,6 +56,34 @@
     return out;
   }
 
+  function normalizeZip(v) { return String(v == null ? '' : v).replace(/\D/g, '').slice(0, 5); }
+
+  function findArea(areas, slug) {
+    return (areas || []).filter(function (a) { return a.slug === slug; })[0] || null;
+  }
+
+  /** Match a 5-digit ZIP against each area's ZIP list. */
+  function findAreaByZip(areas, zip) {
+    var z = normalizeZip(zip);
+    if (z.length < 5) return null;
+    return (areas || []).filter(function (a) { return (a.zips || []).indexOf(z) > -1; })[0] || null;
+  }
+
+  /**
+   * Is this urgency available in the chosen service area? With no HubDB areas configured the
+   * check is skipped, so the estimator still works on a site without the table.
+   */
+  function areaAvailability(cfg, areaSlug, urgencySlug) {
+    if (!cfg.areas || !cfg.areas.length) return { ok: true, required: false, area: null };
+    var area = findArea(cfg.areas, areaSlug);
+    if (!area) return { ok: false, required: true, reason: 'area_required', area: null };
+    var urg = (cfg.urgency || []).filter(function (u) { return u.slug === urgencySlug; })[0];
+    if (urg && urg.is_emergency && !area.emergency) {
+      return { ok: false, required: true, reason: 'emergency_unavailable_in_area', area: area };
+    }
+    return { ok: true, required: true, area: area };
+  }
+
   /** Ordered [label, amount] rows for the price breakdown (zero tax row omitted). */
   function breakdownRows(q) {
     var rows = [
@@ -89,6 +117,7 @@
     fields.push({ name: 'plumbing_service_type', value: quote.service });
     fields.push({ name: 'urgency_level', value: quote.urgency });
     fields.push({ name: 'estimated_quote_amount', value: String(quote.total) });
+    if (ctx.area) fields.push({ name: 'service_area', value: String(ctx.area) });
 
     var context = { pageUri: ctx.pageUri, pageName: ctx.pageName };
     if (ctx.hutk) context.hutk = ctx.hutk;
@@ -164,6 +193,9 @@
     var urgencyWrap = el.querySelector('[data-urgency]');
     var urgencyNote = el.querySelector('[data-urgency-note]');
     var viz = el.querySelectorAll('[data-viz] i');
+    var areaSelect = el.querySelector('[data-area-select]');
+    var areaZip = el.querySelector('[data-area-zip]');
+    var areaNote = el.querySelector('[data-area-note]');
     var latest = null;
     var shown = null;
 
@@ -173,8 +205,32 @@
       return {
         service: (checked('service') || {}).value,
         urgency: (checked('urgency') || {}).value,
-        qty: qtyInput.value
+        qty: qtyInput.value,
+        area: areaSelect ? areaSelect.value : ''
       };
+    }
+
+    /** Disable Emergency where HubDB says it is unavailable and explain why. */
+    function syncArea() {
+      if (!areaSelect) return;
+      var area = findArea(cfg.areas, areaSelect.value);
+      var blocked = !!(area && !area.emergency);
+      [].forEach.call(el.querySelectorAll('[name=urgency][data-emg=true]'), function (r) {
+        r.disabled = blocked;
+        r.closest('.est__pill').classList.toggle('is-disabled', blocked);
+      });
+      if (blocked) {
+        var cur = checked('urgency');
+        if (cur && cur.getAttribute('data-emg') === 'true') {
+          var alt = el.querySelector('[name=urgency][data-emg=false]');
+          if (alt) alt.checked = true;
+        }
+      }
+      if (!areaNote) return;
+      areaNote.classList.toggle('is-warn', blocked);
+      if (!area) areaNote.textContent = 'Choose your area to check emergency availability.';
+      else if (area.emergency) areaNote.textContent = 'Emergency dispatch is available in ' + area.city + ' — about ' + area.eta + ' min response.';
+      else areaNote.textContent = 'Emergency dispatch isn\'t available in ' + area.city + ' yet. Same-day and standard visits are open there.';
     }
 
     function setTotal(q) {
@@ -203,6 +259,8 @@
       qtyWrap.hidden = !(svc && svc.allow_quantity);
       if (svc && svc.allow_quantity) { qtyInput.max = svc.max_qty; unit.textContent = '(' + svc.price_unit + ')'; }
 
+      syncArea();
+      sel = selection();
       syncUrgencyUi();
       var q = calcQuote(cfg, sel);
       err.hidden = !q.error;
@@ -224,7 +282,8 @@
       setTotal(q);
       note.hidden = !q.isEmergency;
       el.classList.toggle('est--emergency', q.isEmergency);
-      if (summary) summary.textContent = q.serviceName + ' · ' + q.urgencyLabel + ' · ' + money(cfg, q.total);
+      var picked = areaSelect ? findArea(cfg.areas, areaSelect.value) : null;
+      if (summary) summary.textContent = q.serviceName + ' · ' + q.urgencyLabel + (picked ? ' · ' + picked.city : '') + ' · ' + money(cfg, q.total);
       var shares = vizSegments(q);
       [].forEach.call(viz, function (b, k) { b.style.width = (shares[k] || 0) + '%'; });
       if (breakdown) {
@@ -249,8 +308,20 @@
 
     // Only the calculator inputs re-render the quote (not the lead-form fields).
     el.addEventListener('change', function (e) {
-      if (e.target && /^(service|urgency)$/.test(e.target.name)) render();
+      if (e.target && /^(service|urgency|area)$/.test(e.target.name)) render();
     });
+    if (areaZip) {
+      areaZip.addEventListener('input', function () {
+        var zip = normalizeZip(areaZip.value);
+        if (zip.length < 5) return;
+        var hit = findAreaByZip(cfg.areas, zip);
+        if (hit) { areaSelect.value = hit.slug; render(); }
+        else if (areaNote) {
+          areaNote.classList.add('is-warn');
+          areaNote.textContent = 'We don\'t recognise ZIP ' + zip + '. Pick the closest area above, or call us.';
+        }
+      });
+    }
     qtyInput.addEventListener('input', render);
     [].forEach.call(qtyWrap.querySelectorAll('[data-step]'), function (btn) {
       btn.addEventListener('click', function () {
@@ -261,11 +332,11 @@
     });
     render();
 
-    initLeadForm(el, function () { return latest; });
+    initLeadForm(el, function () { return latest; }, cfg);
     initMobileBar(el, bar);
   }
 
-  function initLeadForm(el, getQuote) {
+  function initLeadForm(el, getQuote, cfg) {
     var form = el.querySelector('[data-lead-form]');
     if (!form) return;
     var errBox = form.querySelector('[data-form-error]');
@@ -313,6 +384,16 @@
       var quote = getQuote();
       if (!quote) { showError('Please choose a valid service and urgency above first.'); return; }
 
+      var areaSel = el.querySelector('[data-area-select]');
+      var avail = areaAvailability(cfg || {}, areaSel ? areaSel.value : '', quote.urgency);
+      if (!avail.ok) {
+        showError(avail.reason === 'area_required'
+          ? 'Please choose your service area above first.'
+          : 'Emergency dispatch isn\'t available in ' + avail.area.city + '. Please choose Same-day or Standard.');
+        if (areaSel) areaSel.focus();
+        return;
+      }
+
       var values = {};
       ['firstname', 'lastname', 'email', 'phone', 'address'].forEach(function (n) { values[n] = form.elements[n].value; });
       var problems = validateLead(values);
@@ -326,14 +407,15 @@
       var payload = buildSubmissionPayload(values, quote, {
         pageUri: root.location.href.split('#')[0],
         pageName: document.title,
-        hutk: readCookie('hubspotutk')
+        hutk: readCookie('hubspotutk'),
+        area: avail.area ? avail.area.city : ''
       });
       if (endpoint && siteKey && !token) { showError('Please complete the security check below.'); return; }
       var req = buildSubmitRequest({
         endpoint: siteKey ? endpoint : '',
         portalId: form.getAttribute('data-portal-id'),
         formId: form.getAttribute('data-form-id')
-      }, payload, token, { service: quote.service, urgency: quote.urgency, qty: quote.qty });
+      }, payload, token, { service: quote.service, urgency: quote.urgency, qty: quote.qty, area: avail.area ? avail.area.slug : '' });
 
       form.classList.add('is-busy');
       submit.disabled = true;
@@ -395,7 +477,7 @@
 
   if (typeof module !== 'undefined' && module.exports) {
     module.exports = {
-      calcQuote: calcQuote, quoteBounds: quoteBounds, breakdownRows: breakdownRows, vizSegments: vizSegments,
+      calcQuote: calcQuote, quoteBounds: quoteBounds, areaAvailability: areaAvailability, findAreaByZip: findAreaByZip, breakdownRows: breakdownRows, vizSegments: vizSegments,
       buildSubmissionPayload: buildSubmissionPayload, buildSubmitRequest: buildSubmitRequest, validateLead: validateLead
     };
   }

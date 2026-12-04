@@ -5,8 +5,18 @@
   "urgency": [],
   "trip_fee": module.trip_fee,
   "tax_rate": module.tax_rate,
-  "currency": module.currency_symbol
+  "currency": module.currency_symbol,
+  "areas": []
 } %}
+{% set area_rows = hubdb_table_rows(module.areas_table or module.areas_table_fallback, "orderBy=city") %}
+{% for row in area_rows %}
+  {% set zl = [] %}
+  {% for z in (row.zip_codes|string).split(",") %}{% set zt = z|trim %}{% if zt %}{% do zl.append(zt) %}{% endif %}{% endfor %}
+  {% do cfg.areas.append({
+    "slug": row.city|lower|regex_replace("[^a-z0-9]+", "-"), "city": row.city, "zips": zl,
+    "eta": row.response_time_min, "emergency": row.emergency_available
+  }) %}
+{% endfor %}
 {% for s in module.services %}
   {% do cfg.services.append({
     "slug": s.slug, "name": s.title, "base_price": s.base_price, "price_unit": s.price_unit,
@@ -68,6 +78,18 @@
         <div class="step__rail"><span class="step__num" aria-hidden="true">2</span>
           <div><h3 class="step__title">{{ module.copy.s2_title }}</h3><p class="step__desc">{{ module.copy.s2_desc }}</p></div></div>
         <div class="step__body">
+          {% if cfg.areas|length > 0 %}
+            <div class="est__area" data-area-wrap>
+              <div class="est__field"><label for="est-area-{{ name }}">{{ module.area_label }} <b>*</b></label>
+                <select id="est-area-{{ name }}" name="area" data-area-select>
+                  <option value="">Select your service area…</option>
+                  {% for a in cfg.areas %}<option value="{{ a.slug }}">{{ a.city }}</option>{% endfor %}
+                </select></div>
+              <div class="est__field"><label for="est-zip-{{ name }}">or enter your ZIP</label>
+                <input id="est-zip-{{ name }}" name="zip" type="text" inputmode="numeric" maxlength="5" autocomplete="postal-code" placeholder="78701" data-area-zip></div>
+              <p class="est__area-note" data-area-note aria-live="polite">Choose your area to check emergency availability.</p>
+            </div>
+          {% endif %}
           <div class="est__urgency" data-urgency role="radiogroup" aria-label="{{ module.copy.s2_title }}">
             {% for u in module.urgency_levels %}
               <label class="est__pill {% if u.is_emergency %}est__pill--emergency{% endif %}">
