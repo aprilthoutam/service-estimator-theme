@@ -64,3 +64,11 @@ gh secret set HUBSPOT_PERSONAL_ACCESS_KEY --env hubspot-sandbox --repo aprilthou
 `gh` prompts for each value (paste the HubSpot Personal Access Key from Settings > Development > Keys). Note: an upload updates the theme files but a changed page template still needs the page re-published once from the editor.
 
 CRM setup (properties, HubDB, form, pipeline, workflow): see [docs/HUBSPOT-SETUP.md](docs/HUBSPOT-SETUP.md).
+
+## Notice
+
+This project was developed specifically for the HubSpot Full Stack Developer technical assessment.
+
+The source code is provided for recruitment and technical evaluation purposes only. Commercial use, redistribution or production deployment requires prior written permission, subject to any separately agreed assessment terms.
+
+All company branding, customer records and service data used in this project are fictional and intended for demonstration purposes.

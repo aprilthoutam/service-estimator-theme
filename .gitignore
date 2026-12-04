@@ -3,3 +3,4 @@ hubspot.config.yml
 .hubspot/
 .DS_Store
 .env
+*.zip
